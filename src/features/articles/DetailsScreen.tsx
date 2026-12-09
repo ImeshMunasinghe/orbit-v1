@@ -1,5 +1,5 @@
-import React, { useLayoutEffect } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useLayoutEffect } from 'react';
+import { Alert, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
@@ -50,25 +50,50 @@ export function DetailsScreen() {
   const showingOfflineSnapshot = Boolean(!liveArticle && snapshot && isError);
   const favourited = isFavourite(articleId);
 
+  const handleShare = useCallback(async () => {
+    if (!article) return;
+    try {
+      await Share.share({
+        title: article.title,
+        message: article.url ? `${article.title}\n${article.url}` : article.title,
+        url: article.url,
+      });
+    } catch {
+      // Ignore user share cancellation or platform share error
+    }
+  }, [article]);
+
   useLayoutEffect(() => {
     if (!article) return;
     navigation.setOptions({
       headerRight: () => (
-        <IconButton
-          icon="heart"
-          color={favourited ? colors.heart : colors.textMuted}
-          pillBackgroundColor={favourited ? colors.dangerSoft : undefined}
-          onPress={() => handleToggleFavourite(article)}
-          accessibilityLabel={favourited ? 'Remove from favourites' : 'Add to favourites'}
-        />
+        <View style={styles.headerActions}>
+          <IconButton
+            icon="share-2"
+            color={colors.text}
+            onPress={() => {
+              void handleShare();
+            }}
+            accessibilityLabel="Share article"
+          />
+          <IconButton
+            icon="heart"
+            color={favourited ? colors.heart : colors.textMuted}
+            pillBackgroundColor={favourited ? colors.dangerSoft : undefined}
+            onPress={() => handleToggleFavourite(article)}
+            accessibilityLabel={favourited ? 'Remove from favourites' : 'Add to favourites'}
+          />
+        </View>
       ),
     });
   }, [
     article,
     colors.dangerSoft,
     colors.heart,
+    colors.text,
     colors.textMuted,
     favourited,
+    handleShare,
     handleToggleFavourite,
     navigation,
   ]);
@@ -185,6 +210,10 @@ export function DetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   container: {
     gap: spacing.lg,
     paddingBottom: spacing.xl,

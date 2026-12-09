@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch } from '../../app/hooks';
-import { AppIcon, Button, Card } from '../../components';
+import { AppIcon, Button, Card, IconButton } from '../../components';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
 import { deleteNotePhoto } from './notesSlice';
@@ -19,6 +19,7 @@ export function PhotoAttachment({ userId, articleId, photoFilename }: PhotoAttac
   const dispatch = useAppDispatch();
   const { colors } = useTheme();
   const [sheetVisible, setSheetVisible] = useState(false);
+  const [lightboxVisible, setLightboxVisible] = useState(false);
 
   const { isPicking, pickFromCamera, pickFromGallery } = usePhotoPicker({
     userId,
@@ -51,11 +52,17 @@ export function PhotoAttachment({ userId, articleId, photoFilename }: PhotoAttac
 
       {photoUri ? (
         <View style={styles.previewContainer}>
-          <Image
-            source={{ uri: photoUri }}
-            style={[styles.preview, { backgroundColor: colors.imagePlaceholder }]}
-            resizeMode="cover"
-          />
+          <Pressable
+            onPress={() => setLightboxVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="View full screen photo"
+          >
+            <Image
+              source={{ uri: photoUri }}
+              style={[styles.preview, { backgroundColor: colors.imagePlaceholder }]}
+              resizeMode="cover"
+            />
+          </Pressable>
           <View style={styles.buttonRow}>
             <Button
               title="Replace"
@@ -95,6 +102,28 @@ export function PhotoAttachment({ userId, articleId, photoFilename }: PhotoAttac
           void pickFromGallery();
         }}
       />
+
+      {photoUri ? (
+        <Modal
+          visible={lightboxVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setLightboxVisible(false)}
+        >
+          <View style={styles.lightboxBackdrop}>
+            <View style={styles.lightboxHeader}>
+              <IconButton
+                icon="x"
+                size={24}
+                color="#FFFFFF"
+                onPress={() => setLightboxVisible(false)}
+                accessibilityLabel="Close full screen photo"
+              />
+            </View>
+            <Image source={{ uri: photoUri }} style={styles.lightboxImage} resizeMode="contain" />
+          </View>
+        </Modal>
+      ) : null}
     </Card>
   );
 }
@@ -126,10 +155,19 @@ const styles = StyleSheet.create({
   flexButton: {
     flex: 1,
   },
-  emptyContainer: {
-    gap: spacing.md,
+  lightboxBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.94)',
+    justifyContent: 'center',
   },
-  emptyText: {
-    ...typography.caption,
+  lightboxHeader: {
+    position: 'absolute',
+    top: 44,
+    right: spacing.md,
+    zIndex: 10,
+  },
+  lightboxImage: {
+    width: '100%',
+    height: '80%',
   },
 });
