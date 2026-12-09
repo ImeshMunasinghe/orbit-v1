@@ -65,9 +65,6 @@ export function ProfileScreen() {
             <AppIcon name="sliders" size={18} color={colors.primary} />
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
           </View>
-          <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>
-            Choose how Orbit looks. Your preference is saved across restarts.
-          </Text>
           <View style={styles.themeRow}>
             {THEME_OPTIONS.map((option) => {
               const active = themeMode === option.mode;
@@ -103,18 +100,6 @@ export function ProfileScreen() {
                 </Pressable>
               );
             })}
-          </View>
-        </Card>
-
-        <Card style={styles.infoCard}>
-          <View style={styles.infoRow}>
-            <AppIcon name="shield" size={18} color={colors.success} />
-            <View style={styles.infoText}>
-              <Text style={[styles.infoTitle, { color: colors.text }]}>Secure Session</Text>
-              <Text style={[styles.infoSubtitle, { color: colors.textMuted }]}>
-                Your tokens are stored in device Keychain / Keystore via Expo SecureStore.
-              </Text>
-            </View>
           </View>
         </Card>
 
@@ -165,7 +150,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
   },
   appearanceCard: {
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -175,13 +160,9 @@ const styles = StyleSheet.create({
   sectionTitle: {
     ...typography.title,
   },
-  sectionSubtitle: {
-    ...typography.caption,
-  },
   themeRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginTop: spacing.xs,
   },
   themeOption: {
     flex: 1,
@@ -195,24 +176,5 @@ const styles = StyleSheet.create({
   },
   themeOptionLabel: {
     ...typography.label,
-  },
-  infoCard: {
-    gap: spacing.sm,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  infoText: {
-    flex: 1,
-    gap: 2,
-  },
-  infoTitle: {
-    ...typography.title,
-    fontSize: 15,
-  },
-  infoSubtitle: {
-    ...typography.caption,
   },
 });

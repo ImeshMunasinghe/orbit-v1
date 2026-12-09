@@ -70,9 +70,6 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
             <Text style={[styles.greeting, { color: colors.text }]}>
               Hello, {user?.firstName ?? 'Explorer'}
             </Text>
-            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-              Latest dispatches from across the aerospace industry
-            </Text>
           </View>
         }
         ListEmptyComponent={
@@ -107,14 +104,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
-    marginBottom: spacing.lg,
-    gap: 2,
+    marginBottom: spacing.md,
   },
   greeting: {
     ...typography.h1,
-  },
-  subtitle: {
-    ...typography.body,
   },
   separator: {
     height: spacing.md,

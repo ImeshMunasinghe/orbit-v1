@@ -42,11 +42,9 @@ export function ArticleCard({
 
       <View style={styles.content}>
         <View style={styles.metaRow}>
-          <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
-            <Text style={[styles.badgeText, { color: colors.primary }]} numberOfLines={1}>
-              {article.news_site || 'Space News'}
-            </Text>
-          </View>
+          <Text style={[styles.source, { color: colors.primary }]} numberOfLines={1}>
+            {(article.news_site || 'Space News').toUpperCase()}
+          </Text>
           <Text style={[styles.date, { color: colors.textMuted }]}>
             {formatDate(article.published_at)}
           </Text>
@@ -69,8 +67,8 @@ export function ArticleCard({
         </View>
 
         {article.summary ? (
-          <Text style={[styles.summary, { color: colors.textSecondary }]} numberOfLines={3}>
-            {truncate(article.summary, 130)}
+          <Text style={[styles.summary, { color: colors.textSecondary }]} numberOfLines={2}>
+            {truncate(article.summary, 115)}
           </Text>
         ) : null}
 
@@ -92,7 +90,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   metaRow: {
     flexDirection: 'row',
@@ -100,18 +98,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-    maxWidth: '60%',
-  },
-  badgeText: {
+  source: {
     ...typography.label,
-    fontSize: 12,
+    fontSize: 11,
+    letterSpacing: 0.8,
+    flex: 1,
   },
   date: {
     ...typography.caption,
+    fontSize: 12,
   },
   titleRow: {
     flexDirection: 'row',

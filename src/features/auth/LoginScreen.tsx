@@ -52,13 +52,8 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
     <ScreenContainer scroll keyboardAvoiding edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <View style={[styles.logoBadge, { backgroundColor: colors.primarySoft }]}>
-            <AppIcon name="compass" size={32} color={colors.primary} />
-          </View>
-          <Text style={[styles.title, { color: colors.text }]}>Welcome to Orbit</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            Sign in to explore spaceflight news, save favourites, and keep mission notes.
-          </Text>
+          <Text style={[styles.kicker, { color: colors.primary }]}>ORBIT</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Sign in</Text>
         </View>
 
         <Card style={styles.card}>
@@ -80,7 +75,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
                 label="Username"
-                placeholder="Enter username (e.g. emilys)"
+                placeholder="emilys"
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={value}
@@ -97,7 +92,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
                 label="Password"
-                placeholder="Enter your password"
+                placeholder="Password"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -118,26 +113,20 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             )}
           />
 
-          <Button
-            title="Sign In"
-            icon="log-in"
-            onPress={handleSubmit(onSubmit)}
-            loading={isLoading}
-          />
+          <Button title="Sign In" onPress={handleSubmit(onSubmit)} loading={isLoading} />
 
           <Button
-            title="Fill Demo (emilys)"
-            icon="zap"
-            variant="secondary"
+            title="Use demo account"
+            variant="ghost"
             onPress={handleFillDemo}
             disabled={isLoading}
           />
         </Card>
 
         <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: colors.textMuted }]}>New to Orbit?</Text>
+          <Text style={[styles.footerText, { color: colors.textMuted }]}>New here?</Text>
           <Button
-            title="Create an Account"
+            title="Create account"
             variant="ghost"
             onPress={() => navigation.navigate('Register')}
             disabled={isLoading}
@@ -155,25 +144,16 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
   },
   header: {
-    alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
-  logoBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
+  kicker: {
+    ...typography.label,
+    letterSpacing: 2,
   },
   title: {
     ...typography.h1,
-    textAlign: 'center',
-  },
-  subtitle: {
-    ...typography.body,
-    textAlign: 'center',
-    maxWidth: 320,
+    fontSize: 32,
+    lineHeight: 38,
   },
   card: {
     gap: spacing.md,

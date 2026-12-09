@@ -7,7 +7,6 @@ import {
   AppIcon,
   ArticleImage,
   Button,
-  Card,
   ErrorState,
   IconButton,
   LoadingState,
@@ -126,11 +125,9 @@ export function DetailsScreen() {
         <ArticleImage uri={article.image_url} style={styles.heroImage} />
 
         <View style={styles.metaRow}>
-          <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
-            <Text style={[styles.badgeText, { color: colors.primary }]}>
-              {article.news_site || 'Space News'}
-            </Text>
-          </View>
+          <Text style={[styles.sourceLabel, { color: colors.primary }]}>
+            {(article.news_site || 'Space News').toUpperCase()}
+          </Text>
           <Text style={[styles.date, { color: colors.textMuted }]}>
             {formatDate(article.published_at)}
           </Text>
@@ -172,25 +169,7 @@ export function DetailsScreen() {
               photoFilename={articleNote?.photoFilename}
             />
           </>
-        ) : (
-          <Card
-            style={[
-              styles.hintCard,
-              { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-            ]}
-          >
-            <View style={styles.hintRow}>
-              <AppIcon name="bookmark" size={18} color={colors.primary} />
-              <View style={styles.hintTextWrap}>
-                <Text style={[styles.hintTitle, { color: colors.text }]}>Save to Favourites</Text>
-                <Text style={[styles.hintBody, { color: colors.textSecondary }]}>
-                  Favourite this article to keep an offline snapshot and attach personal mission
-                  notes or photos.
-                </Text>
-              </View>
-            </View>
-          </Card>
-        )}
+        ) : null}
       </View>
     </ScreenContainer>
   );
@@ -224,13 +203,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  badge: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  badgeText: {
+  sourceLabel: {
     ...typography.label,
+    fontSize: 12,
+    letterSpacing: 0.8,
   },
   date: {
     ...typography.caption,
@@ -246,24 +222,5 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.sm,
-  },
-  hintCard: {
-    padding: spacing.md,
-  },
-  hintRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  hintTextWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  hintTitle: {
-    ...typography.title,
-    fontSize: 15,
-  },
-  hintBody: {
-    ...typography.caption,
   },
 });

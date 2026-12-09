@@ -39,7 +39,7 @@ function ThemedRoot() {
 function PersistFallback() {
   return (
     <View style={styles.fallback}>
-      <ActivityIndicator size="large" color="#2563EB" />
+      <ActivityIndicator size="large" color="#D94E1F" />
     </View>
   );
 }

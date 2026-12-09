@@ -62,10 +62,8 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
     <ScreenContainer scroll keyboardAvoiding edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text }]}>Create Account</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            Register a new Orbit profile. Passwords require 8+ characters with a letter and number.
-          </Text>
+          <Text style={[styles.kicker, { color: colors.primary }]}>ORBIT</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Create account</Text>
         </View>
 
         <Card style={styles.card}>
@@ -230,11 +228,12 @@ const styles = StyleSheet.create({
   header: {
     gap: spacing.xs,
   },
+  kicker: {
+    ...typography.label,
+    letterSpacing: 2,
+  },
   title: {
     ...typography.h1,
-  },
-  subtitle: {
-    ...typography.body,
   },
   card: {
     gap: spacing.md,

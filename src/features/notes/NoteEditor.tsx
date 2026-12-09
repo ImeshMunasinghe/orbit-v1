@@ -135,12 +135,7 @@ export function NoteEditor({ noteText, updatedAt, onSave, onDelete }: NoteEditor
           </View>
         </View>
       ) : (
-        <View style={styles.emptyMode}>
-          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-            No personal note yet. Capture your thoughts or mission takeaways here.
-          </Text>
-          <Button title="Add Note" icon="plus" variant="secondary" onPress={startEditing} />
-        </View>
+        <Button title="Add Note" icon="plus" variant="secondary" onPress={startEditing} />
       )}
     </Card>
   );

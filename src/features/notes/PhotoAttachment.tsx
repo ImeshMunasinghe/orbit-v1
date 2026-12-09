@@ -76,18 +76,13 @@ export function PhotoAttachment({ userId, articleId, photoFilename }: PhotoAttac
           </View>
         </View>
       ) : (
-        <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-            Attach a launch photo, diagram, or personal snapshot to this saved article.
-          </Text>
-          <Button
-            title="Attach Photo"
-            icon="plus"
-            variant="secondary"
-            loading={isPicking}
-            onPress={() => setSheetVisible(true)}
-          />
-        </View>
+        <Button
+          title="Attach Photo"
+          icon="plus"
+          variant="secondary"
+          loading={isPicking}
+          onPress={() => setSheetVisible(true)}
+        />
       )}
 
       <PhotoSourceSheet

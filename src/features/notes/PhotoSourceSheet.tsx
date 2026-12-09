@@ -27,9 +27,6 @@ export function PhotoSourceSheet({
           onPress={(e) => e.stopPropagation()}
         >
           <Text style={[styles.title, { color: colors.text }]}>Attach Photo</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            Choose a photo source for this saved article.
-          </Text>
 
           <View style={styles.actions}>
             <Button
