@@ -10,16 +10,18 @@ import {
   REGISTER,
   REHYDRATE,
 } from 'redux-persist';
+import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  [authApi.reducerPath]: authApi.reducer,
 });
 
 const persistConfig = {
   key: 'orbit-root',
   storage: AsyncStorage,
-  blacklist: ['auth'],
+  blacklist: ['auth', authApi.reducerPath],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -31,7 +33,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }),
+    }).concat(authApi.middleware),
 });
 
 export const persistor = persistStore(store);
