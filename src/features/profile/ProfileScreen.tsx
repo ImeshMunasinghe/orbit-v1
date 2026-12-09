@@ -118,12 +118,7 @@ export function ProfileScreen() {
           </View>
         </Card>
 
-        <Button
-          title="Log Out"
-          icon="log-out"
-          variant="danger"
-          onPress={handleLogout}
-        />
+        <Button title="Log Out" icon="log-out" variant="danger" onPress={handleLogout} />
       </View>
     </ScreenContainer>
   );

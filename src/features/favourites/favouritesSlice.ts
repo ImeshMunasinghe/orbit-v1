@@ -32,10 +32,7 @@ const favouritesSlice = createSlice({
         savedAt: action.payload.savedAt ?? new Date().toISOString(),
       };
     },
-    removeFavourite(
-      state,
-      action: PayloadAction<{ userId: number | string; articleId: number }>,
-    ) {
+    removeFavourite(state, action: PayloadAction<{ userId: number | string; articleId: number }>) {
       const userKey = String(action.payload.userId);
       const articleKey = String(action.payload.articleId);
       if (state.byUserId[userKey]) {

@@ -15,11 +15,7 @@ interface PhotoAttachmentProps {
   photoFilename?: string;
 }
 
-export function PhotoAttachment({
-  userId,
-  articleId,
-  photoFilename,
-}: PhotoAttachmentProps) {
+export function PhotoAttachment({ userId, articleId, photoFilename }: PhotoAttachmentProps) {
   const dispatch = useAppDispatch();
   const { colors } = useTheme();
   const [sheetVisible, setSheetVisible] = useState(false);

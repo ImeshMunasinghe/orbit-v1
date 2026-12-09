@@ -20,18 +20,10 @@ export function PhotoSourceSheet({
   const { colors } = useTheme();
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable
-          style={[
-            styles.sheet,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
+          style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}
           onPress={(e) => e.stopPropagation()}
         >
           <Text style={[styles.title, { color: colors.text }]}>Attach Photo</Text>
@@ -57,11 +49,7 @@ export function PhotoSourceSheet({
                 onChooseGallery();
               }}
             />
-            <Button
-              title="Cancel"
-              variant="outline"
-              onPress={onClose}
-            />
+            <Button title="Cancel" variant="outline" onPress={onClose} />
           </View>
         </Pressable>
       </Pressable>

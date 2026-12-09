@@ -1,4 +1,7 @@
-export function getApiErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+export function getApiErrorMessage(
+  error: unknown,
+  fallback = 'Something went wrong. Please try again.',
+): string {
   if (!error) return fallback;
 
   if (typeof error === 'string') return error;

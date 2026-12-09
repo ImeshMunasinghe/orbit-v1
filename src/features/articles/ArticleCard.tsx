@@ -62,9 +62,7 @@ export function ArticleCard({
               size={20}
               color={isFavourite ? colors.heart : colors.textMuted}
               onPress={onToggleFavourite}
-              accessibilityLabel={
-                isFavourite ? 'Remove from favourites' : 'Add to favourites'
-              }
+              accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
               style={styles.heartButton}
             />
           ) : null}

@@ -14,8 +14,14 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   const user = useAppSelector((state) => state.auth.user);
   const { colors } = useTheme();
   const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
-  const { data: articles = [], isLoading, isFetching, isError, error, refetch } =
-    useGetArticlesQuery(20);
+  const {
+    data: articles = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetArticlesQuery(20);
 
   if (isLoading) {
     return (

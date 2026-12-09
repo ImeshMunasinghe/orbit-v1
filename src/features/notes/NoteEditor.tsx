@@ -111,12 +111,7 @@ export function NoteEditor({ noteText, updatedAt, onSave, onDelete }: NoteEditor
               }}
               style={styles.flexButton}
             />
-            <Button
-              title="Save Note"
-              icon="check"
-              onPress={handleSave}
-              style={styles.flexButton}
-            />
+            <Button title="Save Note" icon="check" onPress={handleSave} style={styles.flexButton} />
           </View>
         </View>
       ) : noteText ? (
@@ -144,12 +139,7 @@ export function NoteEditor({ noteText, updatedAt, onSave, onDelete }: NoteEditor
           <Text style={[styles.emptyText, { color: colors.textMuted }]}>
             No personal note yet. Capture your thoughts or mission takeaways here.
           </Text>
-          <Button
-            title="Add Note"
-            icon="plus"
-            variant="secondary"
-            onPress={startEditing}
-          />
+          <Button title="Add Note" icon="plus" variant="secondary" onPress={startEditing} />
         </View>
       )}
     </Card>

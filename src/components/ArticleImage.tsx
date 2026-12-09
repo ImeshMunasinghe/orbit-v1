@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  View,
+  type ImageStyle,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { AppIcon } from './AppIcon';
 
@@ -23,11 +30,7 @@ export function ArticleImage({
 
   return (
     <View
-      style={[
-        styles.container,
-        { backgroundColor: colors.imagePlaceholder },
-        style,
-      ]}
+      style={[styles.container, { backgroundColor: colors.imagePlaceholder }, style]}
       accessibilityLabel={accessibilityLabel}
     >
       {showFallback ? (

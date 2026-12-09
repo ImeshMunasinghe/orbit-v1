@@ -55,10 +55,7 @@ export function ScreenContainer({
   );
 
   return (
-    <SafeAreaView
-      edges={edges}
-      style={[styles.safe, { backgroundColor: colors.background }]}
-    >
+    <SafeAreaView edges={edges} style={[styles.safe, { backgroundColor: colors.background }]}>
       {body}
     </SafeAreaView>
   );

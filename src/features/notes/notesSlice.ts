@@ -109,12 +109,7 @@ const notesSlice = createSlice({
   },
 });
 
-export const {
-  saveNoteText,
-  deleteNoteText,
-  saveNotePhoto,
-  deleteNotePhoto,
-  clearArticleNotes,
-} = notesSlice.actions;
+export const { saveNoteText, deleteNoteText, saveNotePhoto, deleteNotePhoto, clearArticleNotes } =
+  notesSlice.actions;
 
 export default notesSlice.reducer;

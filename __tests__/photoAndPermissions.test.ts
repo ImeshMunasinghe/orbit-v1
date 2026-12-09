@@ -5,11 +5,7 @@ import {
   ensureMediaLibraryPermission,
   promptOpenSettings,
 } from '../src/features/notes/permissionService';
-import {
-  deletePhotoFile,
-  getPhotoUri,
-  savePhotoFromUri,
-} from '../src/features/notes/photoStorage';
+import { deletePhotoFile, getPhotoUri, savePhotoFromUri } from '../src/features/notes/photoStorage';
 
 const mockCopy = jest.fn();
 const mockDelete = jest.fn();

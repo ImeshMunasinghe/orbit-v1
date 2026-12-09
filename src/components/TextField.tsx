@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { radius, spacing, typography } from '../theme/tokens';
 
@@ -15,13 +9,7 @@ interface TextFieldProps extends TextInputProps {
   rightAccessory?: React.ReactNode;
 }
 
-export function TextField({
-  label,
-  error,
-  rightAccessory,
-  style,
-  ...inputProps
-}: TextFieldProps) {
+export function TextField({ label, error, rightAccessory, style, ...inputProps }: TextFieldProps) {
   const { colors } = useTheme();
 
   return (

@@ -39,8 +39,13 @@ export function DetailsScreen() {
   const articleNote = useAppSelector((state) => selectArticleNote(state, userId, articleId));
   const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
 
-  const { data: liveArticle, isLoading, isError, error, refetch } =
-    useGetArticleByIdQuery(articleId);
+  const {
+    data: liveArticle,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useGetArticleByIdQuery(articleId);
 
   const article = liveArticle ?? snapshot;
   const showingOfflineSnapshot = Boolean(!liveArticle && snapshot && isError);
@@ -177,11 +182,10 @@ export function DetailsScreen() {
             <View style={styles.hintRow}>
               <AppIcon name="bookmark" size={18} color={colors.primary} />
               <View style={styles.hintTextWrap}>
-                <Text style={[styles.hintTitle, { color: colors.text }]}>
-                  Save to Favourites
-                </Text>
+                <Text style={[styles.hintTitle, { color: colors.text }]}>Save to Favourites</Text>
                 <Text style={[styles.hintBody, { color: colors.textSecondary }]}>
-                  Favourite this article to keep an offline snapshot and attach personal mission notes or photos.
+                  Favourite this article to keep an offline snapshot and attach personal mission
+                  notes or photos.
                 </Text>
               </View>
             </View>

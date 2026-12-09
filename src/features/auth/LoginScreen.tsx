@@ -135,9 +135,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         </Card>
 
         <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: colors.textMuted }]}>
-            New to Orbit?
-          </Text>
+          <Text style={[styles.footerText, { color: colors.textMuted }]}>New to Orbit?</Text>
           <Button
             title="Create an Account"
             variant="ghost"
