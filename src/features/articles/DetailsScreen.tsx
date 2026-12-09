@@ -2,7 +2,7 @@ import React, { useLayoutEffect } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useAppSelector } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import {
   AppIcon,
   ArticleImage,
@@ -20,6 +20,9 @@ import { formatDate } from '../../utils/formatDate';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { selectFavouriteSnapshot } from '../favourites/selectors';
 import { useFavouriteToggle } from '../favourites/useFavouriteToggle';
+import { NoteEditor } from '../notes/NoteEditor';
+import { deleteNoteText, saveNoteText } from '../notes/notesSlice';
+import { selectArticleNote } from '../notes/selectors';
 import { useGetArticleByIdQuery } from './spaceApi';
 
 type DetailsRoute = RouteProp<HomeStackParamList & FavouritesStackParamList, 'Details'>;
@@ -29,8 +32,10 @@ export function DetailsScreen() {
   const navigation = useNavigation();
   const { articleId } = route.params;
   const { colors } = useTheme();
+  const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.id);
   const snapshot = useAppSelector((state) => selectFavouriteSnapshot(state, userId, articleId));
+  const articleNote = useAppSelector((state) => selectArticleNote(state, userId, articleId));
   const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
 
   const { data: liveArticle, isLoading, isError, error, refetch } =
@@ -147,7 +152,14 @@ export function DetailsScreen() {
           />
         </View>
 
-        {!favourited ? (
+        {favourited && userId !== undefined ? (
+          <NoteEditor
+            noteText={articleNote?.text}
+            updatedAt={articleNote?.updatedAt}
+            onSave={(text) => dispatch(saveNoteText({ userId, articleId, text }))}
+            onDelete={() => dispatch(deleteNoteText({ userId, articleId }))}
+          />
+        ) : (
           <Card
             style={[
               styles.hintCard,
@@ -166,7 +178,7 @@ export function DetailsScreen() {
               </View>
             </View>
           </Card>
-        ) : null}
+        )}
       </View>
     </ScreenContainer>
   );
