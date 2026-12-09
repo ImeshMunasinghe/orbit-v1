@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { radius } from '../theme/tokens';
 import { AppIcon, type FeatherIconName } from './AppIcon';
@@ -9,6 +9,7 @@ interface IconButtonProps {
   onPress: () => void;
   accessibilityLabel: string;
   color?: string;
+  pillBackgroundColor?: string;
   size?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -19,6 +20,7 @@ export function IconButton({
   onPress,
   accessibilityLabel,
   color,
+  pillBackgroundColor,
   size = 22,
   disabled = false,
   style,
@@ -39,7 +41,14 @@ export function IconButton({
         style,
       ]}
     >
-      <AppIcon name={icon} size={size} color={color ?? colors.text} />
+      <View
+        style={[
+          styles.inner,
+          pillBackgroundColor ? { backgroundColor: pillBackgroundColor } : undefined,
+        ]}
+      >
+        <AppIcon name={icon} size={size} color={color ?? colors.text} />
+      </View>
     </Pressable>
   );
 }
@@ -48,6 +57,13 @@ const styles = StyleSheet.create({
   button: {
     minWidth: 48,
     minHeight: 48,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inner: {
+    width: 36,
+    height: 36,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

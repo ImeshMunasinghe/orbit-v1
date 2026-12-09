@@ -62,6 +62,7 @@ export function ArticleCard({
                 icon="heart"
                 size={18}
                 color={isFavourite ? colors.heart : colors.textMuted}
+                pillBackgroundColor={isFavourite ? colors.dangerSoft : undefined}
                 onPress={onToggleFavourite}
                 accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
                 style={styles.compactHeart}
@@ -110,6 +111,7 @@ export function ArticleCard({
               icon="heart"
               size={20}
               color={isFavourite ? colors.heart : colors.textMuted}
+              pillBackgroundColor={isFavourite ? colors.dangerSoft : undefined}
               onPress={onToggleFavourite}
               accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
               style={styles.heartButton}

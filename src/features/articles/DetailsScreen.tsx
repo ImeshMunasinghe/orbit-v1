@@ -57,12 +57,21 @@ export function DetailsScreen() {
         <IconButton
           icon="heart"
           color={favourited ? colors.heart : colors.textMuted}
+          pillBackgroundColor={favourited ? colors.dangerSoft : undefined}
           onPress={() => handleToggleFavourite(article)}
           accessibilityLabel={favourited ? 'Remove from favourites' : 'Add to favourites'}
         />
       ),
     });
-  }, [article, colors.heart, colors.textMuted, favourited, handleToggleFavourite, navigation]);
+  }, [
+    article,
+    colors.dangerSoft,
+    colors.heart,
+    colors.textMuted,
+    favourited,
+    handleToggleFavourite,
+    navigation,
+  ]);
 
   const handleOpenSource = async () => {
     if (!article?.url) return;
