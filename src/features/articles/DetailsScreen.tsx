@@ -21,6 +21,7 @@ import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { selectFavouriteSnapshot } from '../favourites/selectors';
 import { useFavouriteToggle } from '../favourites/useFavouriteToggle';
 import { NoteEditor } from '../notes/NoteEditor';
+import { PhotoAttachment } from '../notes/PhotoAttachment';
 import { deleteNoteText, saveNoteText } from '../notes/notesSlice';
 import { selectArticleNote } from '../notes/selectors';
 import { useGetArticleByIdQuery } from './spaceApi';
@@ -153,12 +154,19 @@ export function DetailsScreen() {
         </View>
 
         {favourited && userId !== undefined ? (
-          <NoteEditor
-            noteText={articleNote?.text}
-            updatedAt={articleNote?.updatedAt}
-            onSave={(text) => dispatch(saveNoteText({ userId, articleId, text }))}
-            onDelete={() => dispatch(deleteNoteText({ userId, articleId }))}
-          />
+          <>
+            <NoteEditor
+              noteText={articleNote?.text}
+              updatedAt={articleNote?.updatedAt}
+              onSave={(text) => dispatch(saveNoteText({ userId, articleId, text }))}
+              onDelete={() => dispatch(deleteNoteText({ userId, articleId }))}
+            />
+            <PhotoAttachment
+              userId={userId}
+              articleId={articleId}
+              photoFilename={articleNote?.photoFilename}
+            />
+          </>
         ) : (
           <Card
             style={[

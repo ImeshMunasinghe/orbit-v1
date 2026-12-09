@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import type { SpaceArticle } from '../articles/types';
 import { clearArticleNotes } from '../notes/notesSlice';
+import { deletePhotoFile } from '../notes/photoStorage';
 import { selectUserNotesMap } from '../notes/selectors';
 import { addFavourite, removeFavourite } from './favouritesSlice';
 import { selectUserFavouritesMap } from './selectors';
@@ -45,6 +46,9 @@ export function useFavouriteToggle() {
             text: 'Remove',
             style: 'destructive',
             onPress: () => {
+              if (existingNote?.photoFilename) {
+                void deletePhotoFile(existingNote.photoFilename);
+              }
               dispatch(removeFavourite({ userId, articleId: article.id }));
               dispatch(clearArticleNotes({ userId, articleId: article.id }));
             },
