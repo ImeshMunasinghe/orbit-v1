@@ -1,14 +1,22 @@
 import React from 'react';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { AppIcon, Button, Card, ScreenContainer } from '../../components';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { AppIcon, Button, Card, ScreenContainer, type FeatherIconName } from '../../components';
+import { useTheme, type ThemeMode } from '../../theme/ThemeContext';
+import { setThemeMode } from '../../theme/themeSlice';
+import { radius, spacing, typography } from '../../theme/tokens';
 import { logoutUser } from '../auth/authThunks';
+
+const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: FeatherIconName }[] = [
+  { mode: 'system', label: 'System', icon: 'smartphone' },
+  { mode: 'light', label: 'Light', icon: 'sun' },
+  { mode: 'dark', label: 'Dark', icon: 'moon' },
+];
 
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const themeMode = useAppSelector((state) => state.theme.mode);
   const { colors } = useTheme();
 
   const handleLogout = () => {
@@ -50,6 +58,52 @@ export function ProfileScreen() {
               <Text style={[styles.email, { color: colors.textMuted }]}>{user.email}</Text>
             </View>
           ) : null}
+        </Card>
+
+        <Card style={styles.appearanceCard}>
+          <View style={styles.sectionHeader}>
+            <AppIcon name="sliders" size={18} color={colors.primary} />
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
+          </View>
+          <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>
+            Choose how Orbit looks. Your preference is saved across restarts.
+          </Text>
+          <View style={styles.themeRow}>
+            {THEME_OPTIONS.map((option) => {
+              const active = themeMode === option.mode;
+              return (
+                <Pressable
+                  key={option.mode}
+                  onPress={() => dispatch(setThemeMode(option.mode))}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Theme: ${option.label}`}
+                  accessibilityState={{ selected: active }}
+                  style={({ pressed }) => [
+                    styles.themeOption,
+                    {
+                      backgroundColor: active ? colors.primarySoft : colors.background,
+                      borderColor: active ? colors.primary : colors.border,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <AppIcon
+                    name={option.icon}
+                    size={16}
+                    color={active ? colors.primary : colors.textMuted}
+                  />
+                  <Text
+                    style={[
+                      styles.themeOptionLabel,
+                      { color: active ? colors.primary : colors.textSecondary },
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </Card>
 
         <Card style={styles.infoCard}>
@@ -114,6 +168,38 @@ const styles = StyleSheet.create({
   },
   email: {
     ...typography.caption,
+  },
+  appearanceCard: {
+    gap: spacing.sm,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    ...typography.title,
+  },
+  sectionSubtitle: {
+    ...typography.caption,
+  },
+  themeRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  themeOption: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  themeOptionLabel: {
+    ...typography.label,
   },
   infoCard: {
     gap: spacing.sm,

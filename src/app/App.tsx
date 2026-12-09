@@ -7,7 +7,7 @@ import { LoadingState } from '../components';
 import { restoreSession } from '../features/auth/authThunks';
 import { RootNavigator } from '../navigation/RootNavigator';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
-import { useAppDispatch } from './hooks';
+import { useAppDispatch, useAppSelector } from './hooks';
 import { persistor, store } from './store';
 
 function AppShell() {
@@ -26,14 +26,22 @@ function AppShell() {
   );
 }
 
+function ThemedRoot() {
+  const themeMode = useAppSelector((state) => state.theme.mode);
+
+  return (
+    <ThemeProvider mode={themeMode}>
+      <AppShell />
+    </ThemeProvider>
+  );
+}
+
 export default function App() {
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingState message="Loading Orbit..." />} persistor={persistor}>
         <SafeAreaProvider>
-          <ThemeProvider>
-            <AppShell />
-          </ThemeProvider>
+          <ThemedRoot />
         </SafeAreaProvider>
       </PersistGate>
     </Provider>

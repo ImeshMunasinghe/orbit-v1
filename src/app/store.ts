@@ -15,11 +15,13 @@ import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
 import favouritesReducer from '../features/favourites/favouritesSlice';
 import notesReducer from '../features/notes/notesSlice';
+import themeReducer from '../theme/themeSlice';
 
 const rootReducer = combineReducers({
   auth: authReducer,
   favourites: favouritesReducer,
   notes: notesReducer,
+  theme: themeReducer,
   [authApi.reducerPath]: authApi.reducer,
   [spaceApi.reducerPath]: spaceApi.reducer,
 });
