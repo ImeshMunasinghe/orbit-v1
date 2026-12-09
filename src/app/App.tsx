@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { LoadingState } from '../components';
 import { restoreSession } from '../features/auth/authThunks';
 import { RootNavigator } from '../navigation/RootNavigator';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
@@ -36,10 +36,18 @@ function ThemedRoot() {
   );
 }
 
+function PersistFallback() {
+  return (
+    <View style={styles.fallback}>
+      <ActivityIndicator size="large" color="#2563EB" />
+    </View>
+  );
+}
+
 export default function App() {
   return (
     <Provider store={store}>
-      <PersistGate loading={<LoadingState message="Loading Orbit..." />} persistor={persistor}>
+      <PersistGate loading={<PersistFallback />} persistor={persistor}>
         <SafeAreaProvider>
           <ThemedRoot />
         </SafeAreaProvider>
@@ -47,3 +55,11 @@ export default function App() {
     </Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  fallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
