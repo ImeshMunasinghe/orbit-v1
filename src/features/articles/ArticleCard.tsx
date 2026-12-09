@@ -3,13 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArticleImage, IconButton } from '../../components';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
-import { formatDate } from '../../utils/formatDate';
+import { formatRelativeDate } from '../../utils/formatDate';
 import { truncate } from '../../utils/truncate';
 import type { SpaceArticle } from './types';
 
 interface ArticleCardProps {
   article: SpaceArticle;
   onPress: () => void;
+  variant?: 'hero' | 'compact';
   isFavourite?: boolean;
   onToggleFavourite?: () => void;
   footerSlot?: React.ReactNode;
@@ -18,11 +19,61 @@ interface ArticleCardProps {
 export function ArticleCard({
   article,
   onPress,
+  variant = 'hero',
   isFavourite = false,
   onToggleFavourite,
   footerSlot,
 }: ArticleCardProps) {
   const { colors } = useTheme();
+
+  if (variant === 'compact') {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Read article: ${article.title}`}
+        style={({ pressed }) => [
+          styles.compactCard,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            opacity: pressed ? 0.92 : 1,
+          },
+        ]}
+      >
+        <ArticleImage uri={article.image_url} style={styles.compactImage} />
+
+        <View style={styles.compactContent}>
+          <View style={styles.metaRow}>
+            <Text style={[styles.source, { color: colors.primary }]} numberOfLines={1}>
+              {(article.news_site || 'Space News').toUpperCase()}
+            </Text>
+            <Text style={[styles.date, { color: colors.textMuted }]}>
+              {formatRelativeDate(article.published_at)}
+            </Text>
+          </View>
+
+          <View style={styles.titleRow}>
+            <Text style={[styles.compactTitle, { color: colors.text }]} numberOfLines={2}>
+              {article.title}
+            </Text>
+            {onToggleFavourite ? (
+              <IconButton
+                icon="heart"
+                size={18}
+                color={isFavourite ? colors.heart : colors.textMuted}
+                onPress={onToggleFavourite}
+                accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+                style={styles.compactHeart}
+              />
+            ) : null}
+          </View>
+
+          {footerSlot ? <View style={styles.footerSlot}>{footerSlot}</View> : null}
+        </View>
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable
@@ -46,7 +97,7 @@ export function ArticleCard({
             {(article.news_site || 'Space News').toUpperCase()}
           </Text>
           <Text style={[styles.date, { color: colors.textMuted }]}>
-            {formatDate(article.published_at)}
+            {formatRelativeDate(article.published_at)}
           </Text>
         </View>
 
@@ -86,11 +137,38 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 176,
+    height: 184,
   },
   content: {
     padding: spacing.lg,
     gap: spacing.xs,
+  },
+  compactCard: {
+    flexDirection: 'row',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    padding: spacing.md,
+    gap: spacing.md,
+    alignItems: 'center',
+  },
+  compactImage: {
+    width: 92,
+    height: 92,
+    borderRadius: radius.md,
+  },
+  compactContent: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  compactTitle: {
+    ...typography.title,
+    fontSize: 15,
+    lineHeight: 21,
+    flex: 1,
+  },
+  compactHeart: {
+    marginTop: -12,
+    marginRight: -12,
   },
   metaRow: {
     flexDirection: 'row',
