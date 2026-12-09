@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { forwardRef, type ComponentRef } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { radius, spacing, typography } from '../theme/tokens';
+
+export type TextFieldRef = ComponentRef<typeof TextInput>;
 
 interface TextFieldProps extends TextInputProps {
   label: string;
@@ -9,7 +11,10 @@ interface TextFieldProps extends TextInputProps {
   rightAccessory?: React.ReactNode;
 }
 
-export function TextField({ label, error, rightAccessory, style, ...inputProps }: TextFieldProps) {
+export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextField(
+  { label, error, rightAccessory, style, ...inputProps },
+  ref,
+) {
   const { colors } = useTheme();
 
   return (
@@ -25,6 +30,7 @@ export function TextField({ label, error, rightAccessory, style, ...inputProps }
         ]}
       >
         <TextInput
+          ref={ref}
           placeholderTextColor={colors.textMuted}
           style={[styles.input, { color: colors.text }, style]}
           {...inputProps}
@@ -34,7 +40,7 @@ export function TextField({ label, error, rightAccessory, style, ...inputProps }
       {error ? <Text style={[styles.error, { color: colors.danger }]}>{error}</Text> : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrapper: {

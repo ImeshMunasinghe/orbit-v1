@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AppIcon, Button, Card, IconButton, ScreenContainer, TextField } from '../../components';
+import {
+  AppIcon,
+  Button,
+  Card,
+  IconButton,
+  ScreenContainer,
+  TextField,
+  type TextFieldRef,
+} from '../../components';
 import type { AuthStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
@@ -12,6 +20,11 @@ import { registerSchema, type RegisterFormValues } from './schemas';
 
 export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>) {
   const { colors } = useTheme();
+  const lastNameRef = useRef<TextFieldRef>(null);
+  const usernameRef = useRef<TextFieldRef>(null);
+  const emailRef = useRef<TextFieldRef>(null);
+  const passwordRef = useRef<TextFieldRef>(null);
+  const confirmPasswordRef = useRef<TextFieldRef>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [registerUser, { isLoading }] = useRegisterMutation();
@@ -88,6 +101,8 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
                   <TextField
                     label="First Name"
                     placeholder="Emily"
+                    returnKeyType="next"
+                    onSubmitEditing={() => lastNameRef.current?.focus()}
                     value={value}
                     onBlur={onBlur}
                     onChangeText={onChange}
@@ -102,8 +117,11 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
                 name="lastName"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <TextField
+                    ref={lastNameRef}
                     label="Last Name"
                     placeholder="Smith"
+                    returnKeyType="next"
+                    onSubmitEditing={() => usernameRef.current?.focus()}
                     value={value}
                     onBlur={onBlur}
                     onChangeText={onChange}
@@ -119,10 +137,13 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
             name="username"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
+                ref={usernameRef}
                 label="Username"
                 placeholder="emilys"
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => emailRef.current?.focus()}
                 value={value}
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -136,11 +157,14 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
             name="email"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
+                ref={emailRef}
                 label="Email"
                 placeholder="emily@example.com"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
                 value={value}
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -154,11 +178,14 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
             name="password"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
+                ref={passwordRef}
                 label="Password"
                 placeholder="At least 8 chars, 1 letter & 1 number"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => confirmPasswordRef.current?.focus()}
                 value={value}
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -181,11 +208,16 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
             name="confirmPassword"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
+                ref={confirmPasswordRef}
                 label="Confirm Password"
                 placeholder="Re-enter your password"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={() => {
+                  void handleSubmit(onSubmit)();
+                }}
                 value={value}
                 onBlur={onBlur}
                 onChangeText={onChange}

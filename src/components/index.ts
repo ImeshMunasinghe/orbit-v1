@@ -7,4 +7,4 @@ export { ErrorState } from './ErrorState';
 export { IconButton } from './IconButton';
 export { LoadingState } from './LoadingState';
 export { ScreenContainer } from './ScreenContainer';
-export { TextField } from './TextField';
+export { TextField, type TextFieldRef } from './TextField';

@@ -22,9 +22,7 @@ export function ErrorState({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconCircle, { backgroundColor: colors.dangerSoft }]}>
-        <AppIcon name="alert-circle" size={28} color={colors.danger} />
-      </View>
+      <AppIcon name="alert-circle" size={32} color={colors.danger} style={styles.icon} />
       <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
       <Text style={[styles.message, { color: colors.textMuted }]}>{message}</Text>
       {onRetry ? (
@@ -47,13 +45,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
   },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg,
+  icon: {
+    marginBottom: spacing.md,
   },
   title: {
     ...typography.h2,

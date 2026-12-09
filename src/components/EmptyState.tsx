@@ -24,9 +24,7 @@ export function EmptyState({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconCircle, { backgroundColor: colors.primarySoft }]}>
-        <AppIcon name={icon} size={28} color={colors.primary} />
-      </View>
+      <AppIcon name={icon} size={32} color={colors.textMuted} style={styles.icon} />
       <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
       {subtitle ? (
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>{subtitle}</Text>
@@ -45,13 +43,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
   },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg,
+  icon: {
+    marginBottom: spacing.md,
   },
   title: {
     ...typography.h2,

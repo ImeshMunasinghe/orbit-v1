@@ -46,6 +46,9 @@ export function AppTabs() {
         options={{
           title: 'Profile',
           headerShown: true,
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
           tabBarIcon: ({ color, size }) => <AppIcon name="user" size={size} color={color} />,
         }}
       />

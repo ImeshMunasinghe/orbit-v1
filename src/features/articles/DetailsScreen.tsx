@@ -101,7 +101,7 @@ export function DetailsScreen() {
   }
 
   return (
-    <ScreenContainer scroll>
+    <ScreenContainer scroll keyboardAvoiding>
       <View style={styles.container}>
         {showingOfflineSnapshot ? (
           <Pressable

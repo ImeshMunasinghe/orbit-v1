@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAppDispatch } from '../../app/hooks';
-import { AppIcon, Button, Card, IconButton, ScreenContainer, TextField } from '../../components';
+import {
+  AppIcon,
+  Button,
+  Card,
+  IconButton,
+  ScreenContainer,
+  TextField,
+  type TextFieldRef,
+} from '../../components';
 import type { AuthStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
@@ -15,6 +23,7 @@ import { loginSchema, type LoginFormValues } from './schemas';
 export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   const dispatch = useAppDispatch();
   const { colors } = useTheme();
+  const passwordRef = useRef<TextFieldRef>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [login, { isLoading }] = useLoginMutation();
@@ -78,6 +87,8 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
                 placeholder="emilys"
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
                 value={value}
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -91,11 +102,16 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             name="password"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
+                ref={passwordRef}
                 label="Password"
                 placeholder="Password"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={() => {
+                  void handleSubmit(onSubmit)();
+                }}
                 value={value}
                 onBlur={onBlur}
                 onChangeText={onChange}
