@@ -1,13 +1,15 @@
-import React from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import React, { useLayoutEffect } from 'react';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useAppSelector } from '../../app/hooks';
 import {
   AppIcon,
   ArticleImage,
   Button,
   Card,
   ErrorState,
+  IconButton,
   LoadingState,
   ScreenContainer,
 } from '../../components';
@@ -16,17 +18,41 @@ import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
 import { formatDate } from '../../utils/formatDate';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
+import { selectFavouriteSnapshot } from '../favourites/selectors';
+import { useFavouriteToggle } from '../favourites/useFavouriteToggle';
 import { useGetArticleByIdQuery } from './spaceApi';
 
 type DetailsRoute = RouteProp<HomeStackParamList & FavouritesStackParamList, 'Details'>;
 
 export function DetailsScreen() {
   const route = useRoute<DetailsRoute>();
+  const navigation = useNavigation();
   const { articleId } = route.params;
   const { colors } = useTheme();
+  const userId = useAppSelector((state) => state.auth.user?.id);
+  const snapshot = useAppSelector((state) => selectFavouriteSnapshot(state, userId, articleId));
+  const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
 
-  const { data: article, isLoading, isError, error, refetch } =
+  const { data: liveArticle, isLoading, isError, error, refetch } =
     useGetArticleByIdQuery(articleId);
+
+  const article = liveArticle ?? snapshot;
+  const showingOfflineSnapshot = Boolean(!liveArticle && snapshot && isError);
+  const favourited = isFavourite(articleId);
+
+  useLayoutEffect(() => {
+    if (!article) return;
+    navigation.setOptions({
+      headerRight: () => (
+        <IconButton
+          icon="heart"
+          color={favourited ? colors.heart : colors.textMuted}
+          onPress={() => handleToggleFavourite(article)}
+          accessibilityLabel={favourited ? 'Remove from favourites' : 'Add to favourites'}
+        />
+      ),
+    });
+  }, [article, colors.heart, colors.textMuted, favourited, handleToggleFavourite, navigation]);
 
   const handleOpenSource = async () => {
     if (!article?.url) return;
@@ -42,7 +68,7 @@ export function DetailsScreen() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !snapshot) {
     return (
       <ScreenContainer>
         <LoadingState message="Loading article..." />
@@ -50,7 +76,7 @@ export function DetailsScreen() {
     );
   }
 
-  if (isError || !article) {
+  if (!article) {
     return (
       <ScreenContainer>
         <ErrorState
@@ -67,6 +93,25 @@ export function DetailsScreen() {
   return (
     <ScreenContainer scroll>
       <View style={styles.container}>
+        {showingOfflineSnapshot ? (
+          <Pressable
+            onPress={() => {
+              void refetch();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Showing saved offline copy. Tap to retry"
+            style={[
+              styles.offlineBanner,
+              { backgroundColor: colors.warningSoft, borderColor: colors.warning },
+            ]}
+          >
+            <AppIcon name="wifi-off" size={16} color={colors.warning} />
+            <Text style={[styles.offlineText, { color: colors.text }]}>
+              Showing saved offline copy · Tap to retry
+            </Text>
+          </Pressable>
+        ) : null}
+
         <ArticleImage uri={article.image_url} style={styles.heroImage} />
 
         <View style={styles.metaRow}>
@@ -86,27 +131,42 @@ export function DetailsScreen() {
           {article.summary || 'No summary provided by the publisher.'}
         </Text>
 
-        <Button
-          title="Read Full Article"
-          icon="external-link"
-          onPress={() => {
-            void handleOpenSource();
-          }}
-        />
+        <View style={styles.actions}>
+          <Button
+            title="Read Full Article"
+            icon="external-link"
+            onPress={() => {
+              void handleOpenSource();
+            }}
+          />
+          <Button
+            title={favourited ? 'Saved in Favourites' : 'Save to Favourites'}
+            icon="heart"
+            variant={favourited ? 'secondary' : 'outline'}
+            onPress={() => handleToggleFavourite(article)}
+          />
+        </View>
 
-        <Card style={[styles.hintCard, { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
-          <View style={styles.hintRow}>
-            <AppIcon name="bookmark" size={18} color={colors.primary} />
-            <View style={styles.hintTextWrap}>
-              <Text style={[styles.hintTitle, { color: colors.text }]}>
-                Save to Favourites
-              </Text>
-              <Text style={[styles.hintBody, { color: colors.textSecondary }]}>
-                Favourite this article to keep an offline snapshot and attach personal mission notes or photos.
-              </Text>
+        {!favourited ? (
+          <Card
+            style={[
+              styles.hintCard,
+              { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+            ]}
+          >
+            <View style={styles.hintRow}>
+              <AppIcon name="bookmark" size={18} color={colors.primary} />
+              <View style={styles.hintTextWrap}>
+                <Text style={[styles.hintTitle, { color: colors.text }]}>
+                  Save to Favourites
+                </Text>
+                <Text style={[styles.hintBody, { color: colors.textSecondary }]}>
+                  Favourite this article to keep an offline snapshot and attach personal mission notes or photos.
+                </Text>
+              </View>
             </View>
-          </View>
-        </Card>
+          </Card>
+        ) : null}
       </View>
     </ScreenContainer>
   );
@@ -116,6 +176,18 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.lg,
     paddingBottom: spacing.xl,
+  },
+  offlineBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  offlineText: {
+    ...typography.label,
+    flex: 1,
   },
   heroImage: {
     width: '100%',
@@ -147,6 +219,9 @@ const styles = StyleSheet.create({
   summary: {
     ...typography.body,
     lineHeight: 24,
+  },
+  actions: {
+    gap: spacing.sm,
   },
   hintCard: {
     padding: spacing.md,

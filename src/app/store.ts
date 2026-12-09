@@ -13,9 +13,11 @@ import {
 import { spaceApi } from '../features/articles/spaceApi';
 import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
+import favouritesReducer from '../features/favourites/favouritesSlice';
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  favourites: favouritesReducer,
   [authApi.reducerPath]: authApi.reducer,
   [spaceApi.reducerPath]: spaceApi.reducer,
 });

@@ -8,10 +8,12 @@ import { spacing, typography } from '../../theme/tokens';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { ArticleCard } from './ArticleCard';
 import { useGetArticlesQuery } from './spaceApi';
+import { useFavouriteToggle } from '../favourites/useFavouriteToggle';
 
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   const user = useAppSelector((state) => state.auth.user);
   const { colors } = useTheme();
+  const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
   const { data: articles = [], isLoading, isFetching, isError, error, refetch } =
     useGetArticlesQuery(20);
 
@@ -81,6 +83,8 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
         renderItem={({ item }) => (
           <ArticleCard
             article={item}
+            isFavourite={isFavourite(item.id)}
+            onToggleFavourite={() => handleToggleFavourite(item)}
             onPress={() => navigation.navigate('Details', { articleId: item.id })}
           />
         )}
