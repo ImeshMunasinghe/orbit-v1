@@ -19,7 +19,11 @@ export const spaceApi = createApi({
             ]
           : [{ type: 'Article', id: 'LIST' }],
     }),
+    getArticleById: builder.query<SpaceArticle, number>({
+      query: (id) => `/articles/${id}/`,
+      providesTags: (_result, _error, id) => [{ type: 'Article', id }],
+    }),
   }),
 });
 
-export const { useGetArticlesQuery } = spaceApi;
+export const { useGetArticlesQuery, useGetArticleByIdQuery } = spaceApi;
