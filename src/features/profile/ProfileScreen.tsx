@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { AppIcon, Button, Card, IconButton, ScreenContainer } from '../../components';
 import type { ProfileStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing, typography } from '../../theme/tokens';
+import { spacing, typography } from '../../theme/tokens';
 import { logoutUser } from '../auth/authThunks';
 import { selectUserFavouritesList } from '../favourites/selectors';
 import { selectUserNotesMap } from '../notes/selectors';
@@ -59,60 +59,60 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
     ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() || 'O'
     : 'O';
 
+  const stats = [
+    { label: 'Saved', value: favourites.length },
+    { label: 'Notes', value: noteStats.notes },
+    { label: 'Photos', value: noteStats.photos },
+    { label: 'Read', value: readCount },
+  ];
+
   return (
     <ScreenContainer scroll>
       <View style={styles.container}>
         <Card style={styles.profileCard}>
-          <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
-            {user?.image ? (
-              <Image source={{ uri: user.image }} style={styles.avatarImage} />
-            ) : (
-              <Text style={[styles.initials, { color: colors.primary }]}>{initials}</Text>
-            )}
-          </View>
-          <Text style={[styles.name, { color: colors.text }]}>{fullName}</Text>
-          {user?.username ? (
-            <Text style={[styles.handle, { color: colors.primary }]}>@{user.username}</Text>
-          ) : null}
-          {user?.email ? (
-            <View style={styles.emailRow}>
-              <AppIcon name="mail" size={14} color={colors.textMuted} />
-              <Text style={[styles.email, { color: colors.textMuted }]}>{user.email}</Text>
+          <View style={styles.profileTop}>
+            <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
+              {user?.image ? (
+                <Image source={{ uri: user.image }} style={styles.avatarImage} />
+              ) : (
+                <Text style={[styles.initials, { color: colors.primary }]}>{initials}</Text>
+              )}
             </View>
-          ) : null}
-          <Button
-            title="Edit Profile"
-            icon="edit-2"
-            variant="secondary"
-            onPress={() => navigation.navigate('EditProfile')}
-            style={styles.editButton}
-          />
-        </Card>
-
-        <Card style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <AppIcon name="bar-chart-2" size={18} color={colors.primary} />
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Explorer Stats</Text>
-          </View>
-          <View style={styles.statsRow}>
-            {[
-              { label: 'Saved', value: favourites.length },
-              { label: 'Notes', value: noteStats.notes },
-              { label: 'Photos', value: noteStats.photos },
-              { label: 'Read', value: readCount },
-            ].map((stat) => (
-              <View
-                key={stat.label}
-                style={[styles.statBox, { backgroundColor: colors.background }]}
-              >
-                <Text style={[styles.statValue, { color: colors.text }]}>{stat.value}</Text>
-                <Text style={[styles.statLabel, { color: colors.textMuted }]}>{stat.label}</Text>
+            <Text style={[styles.name, { color: colors.text }]}>{fullName}</Text>
+            {user?.username ? (
+              <Text style={[styles.handle, { color: colors.primary }]}>@{user.username}</Text>
+            ) : null}
+            {user?.email ? (
+              <View style={styles.emailRow}>
+                <AppIcon name="mail" size={14} color={colors.textMuted} />
+                <Text style={[styles.email, { color: colors.textMuted }]}>{user.email}</Text>
               </View>
+            ) : null}
+            <Button
+              title="Edit Profile"
+              icon="edit-2"
+              variant="secondary"
+              onPress={() => navigation.navigate('EditProfile')}
+              style={styles.editButton}
+            />
+          </View>
+
+          <View style={[styles.statsStrip, { borderTopColor: colors.border }]}>
+            {stats.map((stat, idx) => (
+              <React.Fragment key={stat.label}>
+                {idx > 0 ? (
+                  <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
+                ) : null}
+                <View style={styles.statCell}>
+                  <Text style={[styles.statValue, { color: colors.text }]}>{stat.value}</Text>
+                  <Text style={[styles.statLabel, { color: colors.textMuted }]}>{stat.label}</Text>
+                </View>
+              </React.Fragment>
             ))}
           </View>
         </Card>
 
-        <Card style={styles.sectionCard}>
+        <Card style={styles.settingsCard}>
           <Pressable
             onPress={() => navigation.navigate('Settings')}
             accessibilityRole="button"
@@ -139,9 +139,15 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   profileCard: {
+    padding: 0,
+    overflow: 'hidden',
+  },
+  profileTop: {
     alignItems: 'center',
     gap: spacing.xs,
-    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.lg,
   },
   avatar: {
     width: 80,
@@ -178,37 +184,47 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     alignSelf: 'stretch',
   },
-  sectionCard: {
-    gap: spacing.md,
+  statsStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    paddingVertical: spacing.md,
+  },
+  statCell: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
+  statDivider: {
+    width: 1,
+    height: 28,
+  },
+  statValue: {
+    ...typography.title,
+    fontSize: 18,
+  },
+  statLabel: {
+    ...typography.caption,
+    fontSize: 12,
+  },
+  settingsCard: {
+    padding: 0,
+    overflow: 'hidden',
+  },
+  settingsRow: {
+    minHeight: 56,
+    paddingHorizontal: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   sectionTitle: {
-    ...typography.title,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  statBox: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    gap: 2,
-  },
-  statValue: {
-    ...typography.h2,
-  },
-  statLabel: {
-    ...typography.caption,
-  },
-  settingsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    ...typography.body,
+    fontWeight: '600',
   },
 });
