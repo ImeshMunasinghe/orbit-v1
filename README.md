@@ -9,20 +9,22 @@
   - Simulated registration via `POST /users/add` with `react-hook-form` + `zod` validation.
   - Session JSON (`{ accessToken, refreshToken, user }`) stored exclusively in `expo-secure-store` (iOS Keychain / Android Keystore), never in AsyncStorage.
   - Cold-start session hydration (`GET /auth/me`), automatic `401` token refresh (`POST /auth/refresh`), and offline session preservation.
-- **Spaceflight News Feed (`spaceflightnewsapi.net/v4`)**
-  - Live aerospace news feed with pull-to-refresh, loading, error+retry, and empty states.
+- **Spaceflight Discovery (`spaceflightnewsapi.net/v4`)**
+  - Segmented feed switcher for **Articles**, **Blogs**, and **Reports** (`/v4/articles/`, `/v4/blogs/`, `/v4/reports/`).
+  - Debounced search, publisher filter chips (`SpaceNews`, `NASA`, `NASASpaceflight`, `ESA`, `Spaceflight Now`), infinite scroll pagination, skeleton loading, and floating scroll-to-top button.
+  - Relative timestamps (`3h ago`, `Yesterday`) and read tracking that subtly dims read headlines.
   - Resilient `ArticleImage` with Feather `image` fallback for missing/broken image URLs.
-- **Article Details & Offline Snapshot Fallback**
-  - `DetailsScreen` accepts `{ articleId: number }` and fetches fresh details (`GET /articles/:id/`).
+- **Article Details, Share & Offline Snapshot Fallback**
+  - `DetailsScreen` accepts `{ articleId, feedType }` and fetches fresh details, showing linked `launches` and `events` mission tags.
   - If offline and a saved favourite snapshot exists, renders the offline copy with a `"Showing saved offline copy · Tap to retry"` banner.
-  - Opens full source articles in the device browser via `Linking.openURL`.
-- **Per-User Favourites, Personal Notes & Photo Attachments**
-  - Favourites and notes are keyed by `userId` (`byUserId[userId][articleId]`) in AsyncStorage via `redux-persist`.
-  - **Personal Notes**: up to 280 characters with live counter, trimmed non-empty validation, edit/delete, and `Note` badge on Favourites.
-  - **Photo Attachments**: `expo-image-picker` (Camera / Gallery modal) with on-demand permission handling (`granted`, `limited`, `denied`, `blocked` → **Open Settings** via `Linking.openSettings()`).
-  - **Persistent Storage**: picked photos are copied into `Paths.document/orbit-photos/` via `expo-file-system` (copy-first-delete-later) and cleaned up when un-favouriting.
-- **Persisted Dark Mode**
-  - `System` / `Light` / `Dark` appearance switcher in `ProfileScreen`, synced with React Navigation theme and `StatusBar`, persisted across restarts.
+  - Native `Share.share` action (including your personal note when saved) and `Linking.openURL` to read the full source article.
+- **Per-User Mission Logbook (Favourites, Notes, Tags & Photos)**
+  - Favourites, notes, mission tags (`Artemis`, `Starship`, `Mars`, `ISS`, `Read Later`), and read history are keyed by `userId` in AsyncStorage via `redux-persist`.
+  - Search saved headlines/notes, sort (`Recently Saved`, `Published Date`, `Title A–Z`), and filter (`All`, `With Notes`, `With Photos`, `Unread`, or by tag).
+  - **Personal Notes**: up to 280 characters with live counter, trimmed non-empty validation, edit/delete, and inline preview on Favourites.
+  - **Photo Attachments**: `expo-image-picker` (Camera / Gallery modal) with on-demand permission handling (`granted`, `limited`, `denied`, `blocked` → **Open Settings** via `Linking.openSettings()`), full-screen lightbox preview, and persistent storage in `Paths.document/orbit-photos/` (copy-first-delete-later).
+- **Profile, Theme & Storage**
+  - **Explorer Stats** (Saved, Notes, Photos, Read), **Appearance** (`System` / `Light` / `Dark`), **Reader Text Size** (`Compact` / `Default` / `Large`), **Photo Storage** manager with orphaned-file cleanup, and subtle `expo-haptics` feedback.
 
 ## Key Decisions
 
