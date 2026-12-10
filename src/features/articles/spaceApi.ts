@@ -1,16 +1,20 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { SpaceArticle, SpaceArticlesResponse } from './types';
+import type { FeedKind, SpaceArticle, SpaceArticlesResponse } from './types';
 
 export interface ArticlesQueryParams {
+  feedType?: FeedKind;
   limit?: number;
   offset?: number;
   search?: string;
+  newsSite?: string;
 }
 
 export interface ArticlesPage {
   results: SpaceArticle[];
   hasMore: boolean;
 }
+
+export type ArticleByIdArg = number | { id: number; feedType?: FeedKind };
 
 export const spaceApi = createApi({
   reducerPath: 'spaceApi',
@@ -21,17 +25,29 @@ export const spaceApi = createApi({
   endpoints: (builder) => ({
     getArticles: builder.query<ArticlesPage, ArticlesQueryParams | void>({
       query: (params) => {
+        const feedType = params?.feedType ?? 'articles';
         const limit = params?.limit ?? 20;
         const offset = params?.offset ?? 0;
         const search = params?.search?.trim();
-        const searchPart = search ? `&search=${encodeURIComponent(search)}` : '';
-        return `/articles/?limit=${limit}&offset=${offset}${searchPart}`;
+        const newsSite = params?.newsSite?.trim();
+
+        const queryParts = [`limit=${limit}`, `offset=${offset}`];
+        if (search) queryParts.push(`search=${encodeURIComponent(search)}`);
+        if (newsSite && newsSite !== 'All') {
+          queryParts.push(`news_site=${encodeURIComponent(newsSite)}`);
+        }
+        return `/${feedType}/?${queryParts.join('&')}`;
       },
       transformResponse: (response: SpaceArticlesResponse): ArticlesPage => ({
         results: response.results ?? [],
         hasMore: Boolean(response.next),
       }),
-      serializeQueryArgs: ({ queryArgs }) => queryArgs?.search?.trim().toLowerCase() ?? '',
+      serializeQueryArgs: ({ queryArgs }) => {
+        const feed = queryArgs?.feedType ?? 'articles';
+        const site = queryArgs?.newsSite?.trim().toLowerCase() ?? 'all';
+        const search = queryArgs?.search?.trim().toLowerCase() ?? '';
+        return `${feed}|${site}|${search}`;
+      },
       merge: (currentCache, newPage, { arg }) => {
         if ((arg?.offset ?? 0) === 0) {
           currentCache.results = newPage.results;
@@ -49,7 +65,9 @@ export const spaceApi = createApi({
       forceRefetch: ({ currentArg, previousArg }) =>
         currentArg?.offset !== previousArg?.offset ||
         currentArg?.search !== previousArg?.search ||
-        currentArg?.limit !== previousArg?.limit,
+        currentArg?.limit !== previousArg?.limit ||
+        currentArg?.feedType !== previousArg?.feedType ||
+        currentArg?.newsSite !== previousArg?.newsSite,
       providesTags: (result) =>
         result
           ? [
@@ -58,9 +76,16 @@ export const spaceApi = createApi({
             ]
           : [{ type: 'Article', id: 'LIST' }],
     }),
-    getArticleById: builder.query<SpaceArticle, number>({
-      query: (id) => `/articles/${id}/`,
-      providesTags: (_result, _error, id) => [{ type: 'Article', id }],
+    getArticleById: builder.query<SpaceArticle, ArticleByIdArg>({
+      query: (arg) => {
+        const id = typeof arg === 'number' ? arg : arg.id;
+        const feedType = typeof arg === 'number' ? 'articles' : (arg.feedType ?? 'articles');
+        return `/${feedType}/${id}/`;
+      },
+      providesTags: (_result, _error, arg) => {
+        const id = typeof arg === 'number' ? arg : arg.id;
+        return [{ type: 'Article', id }];
+      },
     }),
   }),
 });

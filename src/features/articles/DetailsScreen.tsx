@@ -30,7 +30,7 @@ type DetailsRoute = RouteProp<HomeStackParamList & FavouritesStackParamList, 'De
 export function DetailsScreen() {
   const route = useRoute<DetailsRoute>();
   const navigation = useNavigation();
-  const { articleId } = route.params;
+  const { articleId, feedType = 'articles' } = route.params;
   const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.id);
@@ -44,7 +44,7 @@ export function DetailsScreen() {
     isError,
     error,
     refetch,
-  } = useGetArticleByIdQuery(articleId);
+  } = useGetArticleByIdQuery({ id: articleId, feedType });
 
   const article = liveArticle ?? snapshot;
   const showingOfflineSnapshot = Boolean(!liveArticle && snapshot && isError);
@@ -173,6 +173,39 @@ export function DetailsScreen() {
           {article.summary || 'No summary provided by the publisher.'}
         </Text>
 
+        {article.launches?.length || article.events?.length ? (
+          <View style={styles.missionTags}>
+            {article.launches?.map((launch) => (
+              <View
+                key={launch.launch_id}
+                style={[
+                  styles.missionTag,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <AppIcon name="navigation" size={12} color={colors.primary} />
+                <Text style={[styles.missionTagText, { color: colors.textSecondary }]}>
+                  Launch · {launch.provider}
+                </Text>
+              </View>
+            ))}
+            {article.events?.map((ev) => (
+              <View
+                key={ev.event_id}
+                style={[
+                  styles.missionTag,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                ]}
+              >
+                <AppIcon name="calendar" size={12} color={colors.primary} />
+                <Text style={[styles.missionTagText, { color: colors.textSecondary }]}>
+                  Event · {ev.provider}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
         <View style={styles.actions}>
           <Button
             title="Read Full Article"
@@ -257,6 +290,23 @@ const styles = StyleSheet.create({
   summary: {
     ...typography.body,
     lineHeight: 24,
+  },
+  missionTags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  missionTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
+  missionTagText: {
+    ...typography.caption,
   },
   actions: {
     gap: spacing.sm,

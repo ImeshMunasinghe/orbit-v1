@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { FeedKind } from '../features/articles/types';
 
 export type AuthStackParamList = {
   Login: undefined;
@@ -9,12 +10,12 @@ export type AuthStackParamList = {
 
 export type HomeStackParamList = {
   Home: undefined;
-  Details: { articleId: number };
+  Details: { articleId: number; feedType?: FeedKind };
 };
 
 export type FavouritesStackParamList = {
   Favourites: undefined;
-  Details: { articleId: number };
+  Details: { articleId: number; feedType?: FeedKind };
 };
 
 export type AppTabsParamList = {

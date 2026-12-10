@@ -1,3 +1,15 @@
+export type FeedKind = 'articles' | 'blogs' | 'reports';
+
+export interface ArticleLaunchRef {
+  launch_id: string;
+  provider: string;
+}
+
+export interface ArticleEventRef {
+  event_id: number;
+  provider: string;
+}
+
 export interface SpaceArticle {
   id: number;
   title: string;
@@ -8,6 +20,8 @@ export interface SpaceArticle {
   published_at: string;
   updated_at?: string;
   featured?: boolean;
+  launches?: ArticleLaunchRef[];
+  events?: ArticleEventRef[];
 }
 
 export interface SpaceArticlesResponse {
