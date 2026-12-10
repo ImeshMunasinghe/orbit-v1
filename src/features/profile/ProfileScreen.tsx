@@ -70,6 +70,14 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
     <ScreenContainer scroll>
       <View style={styles.container}>
         <Card style={styles.profileCard}>
+          <IconButton
+            icon="edit-2"
+            size={18}
+            color={colors.textMuted}
+            onPress={() => navigation.navigate('EditProfile')}
+            accessibilityLabel="Edit profile"
+            style={styles.cardEditIcon}
+          />
           <View style={styles.profileTop}>
             <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
               {user?.image ? (
@@ -88,13 +96,6 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
                 <Text style={[styles.email, { color: colors.textMuted }]}>{user.email}</Text>
               </View>
             ) : null}
-            <Button
-              title="Edit Profile"
-              icon="edit-2"
-              variant="secondary"
-              onPress={() => navigation.navigate('EditProfile')}
-              style={styles.editButton}
-            />
           </View>
 
           <View style={[styles.statsStrip, { borderTopColor: colors.border }]}>
@@ -180,9 +181,11 @@ const styles = StyleSheet.create({
   email: {
     ...typography.caption,
   },
-  editButton: {
-    marginTop: spacing.md,
-    alignSelf: 'stretch',
+  cardEditIcon: {
+    position: 'absolute',
+    top: spacing.xs,
+    right: spacing.xs,
+    zIndex: 1,
   },
   statsStrip: {
     flexDirection: 'row',
