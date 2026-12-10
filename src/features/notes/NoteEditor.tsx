@@ -4,6 +4,7 @@ import { AppIcon, Button, Card } from '../../components';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
 import { formatDate } from '../../utils/formatDate';
+import { triggerSuccessHaptic } from '../../utils/haptics';
 import { MAX_NOTE_LENGTH, validateNoteText } from './noteValidation';
 
 interface NoteEditorProps {
@@ -31,6 +32,7 @@ export function NoteEditor({ noteText, updatedAt, onSave, onDelete }: NoteEditor
       setError(result.error ?? 'Invalid note.');
       return;
     }
+    triggerSuccessHaptic();
     onSave(result.value);
     setIsEditing(false);
     setError(null);

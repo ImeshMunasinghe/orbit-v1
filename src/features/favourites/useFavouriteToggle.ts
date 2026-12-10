@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { triggerLightHaptic } from '../../utils/haptics';
 import type { SpaceArticle } from '../articles/types';
 import { clearArticleNotes } from '../notes/notesSlice';
 import { deletePhotoFile } from '../notes/photoStorage';
@@ -25,14 +26,18 @@ export function useFavouriteToggle() {
 
       const currentlyFavourite = Boolean(favouritesMap[String(article.id)]);
       if (!currentlyFavourite) {
+        triggerLightHaptic();
         dispatch(addFavourite({ userId, article }));
         return;
       }
 
       const existingNote = notesMap[String(article.id)];
-      const hasAttachment = Boolean(existingNote?.text || existingNote?.photoFilename);
+      const hasAttachment = Boolean(
+        existingNote?.text || existingNote?.photoFilename || existingNote?.tags?.length,
+      );
 
       if (!hasAttachment) {
+        triggerLightHaptic();
         dispatch(removeFavourite({ userId, articleId: article.id }));
         return;
       }

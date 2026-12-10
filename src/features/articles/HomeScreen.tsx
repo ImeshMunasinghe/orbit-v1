@@ -18,6 +18,7 @@ import { radius, spacing, typography } from '../../theme/tokens';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import { triggerLightHaptic } from '../../utils/haptics';
 import { useFavouriteToggle } from '../favourites/useFavouriteToggle';
+import { selectReadMap } from '../preferences/preferencesSlice';
 import { ArticleCard } from './ArticleCard';
 import { ArticleSkeleton } from './ArticleSkeleton';
 import { useGetArticlesQuery } from './spaceApi';
@@ -35,6 +36,7 @@ const PUBLISHERS = ['All', 'SpaceNews', 'NASA', 'NASASpaceflight', 'ESA', 'Space
 
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   const user = useAppSelector((state) => state.auth.user);
+  const readMap = useAppSelector((state) => selectReadMap(state, user?.id));
   const { colors } = useTheme();
   const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
   const listRef = useRef<FlatList<SpaceArticle>>(null);
@@ -276,6 +278,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
             article={item}
             variant={index === 0 && !debouncedSearch ? 'hero' : 'compact'}
             isFavourite={isFavourite(item.id)}
+            isRead={Boolean(readMap[String(item.id)])}
             onToggleFavourite={() => handleToggleFavourite(item)}
             onPress={() => navigation.navigate('Details', { articleId: item.id, feedType })}
           />

@@ -1,8 +1,11 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+export const MISSION_TAGS = ['Artemis', 'Starship', 'Mars', 'ISS', 'Read Later'] as const;
+
 export interface ArticleNote {
   text?: string;
   photoFilename?: string;
+  tags?: string[];
   updatedAt: string;
 }
 
@@ -13,6 +16,10 @@ export interface NotesState {
 const initialState: NotesState = {
   byUserId: {},
 };
+
+function hasNoteContent(note: Partial<ArticleNote>): boolean {
+  return Boolean(note.text || note.photoFilename || (note.tags && note.tags.length > 0));
+}
 
 const notesSlice = createSlice({
   name: 'notes',
@@ -48,11 +55,14 @@ const notesSlice = createSlice({
       const existing = state.byUserId[userKey]?.[articleKey];
       if (!existing) return;
 
-      if (existing.photoFilename) {
-        state.byUserId[userKey][articleKey] = {
-          photoFilename: existing.photoFilename,
-          updatedAt: action.payload.updatedAt ?? new Date().toISOString(),
-        };
+      const next: ArticleNote = {
+        ...(existing.photoFilename ? { photoFilename: existing.photoFilename } : {}),
+        ...(existing.tags?.length ? { tags: existing.tags } : {}),
+        updatedAt: action.payload.updatedAt ?? new Date().toISOString(),
+      };
+
+      if (hasNoteContent(next)) {
+        state.byUserId[userKey][articleKey] = next;
       } else {
         delete state.byUserId[userKey][articleKey];
       }
@@ -87,11 +97,48 @@ const notesSlice = createSlice({
       const existing = state.byUserId[userKey]?.[articleKey];
       if (!existing) return;
 
-      if (existing.text) {
-        state.byUserId[userKey][articleKey] = {
-          text: existing.text,
-          updatedAt: action.payload.updatedAt ?? new Date().toISOString(),
-        };
+      const next: ArticleNote = {
+        ...(existing.text ? { text: existing.text } : {}),
+        ...(existing.tags?.length ? { tags: existing.tags } : {}),
+        updatedAt: action.payload.updatedAt ?? new Date().toISOString(),
+      };
+
+      if (hasNoteContent(next)) {
+        state.byUserId[userKey][articleKey] = next;
+      } else {
+        delete state.byUserId[userKey][articleKey];
+      }
+    },
+    toggleNoteTag(
+      state,
+      action: PayloadAction<{
+        userId: number | string;
+        articleId: number;
+        tag: string;
+        updatedAt?: string;
+      }>,
+    ) {
+      const userKey = String(action.payload.userId);
+      const articleKey = String(action.payload.articleId);
+      if (!state.byUserId[userKey]) {
+        state.byUserId[userKey] = {};
+      }
+      const existing = state.byUserId[userKey][articleKey];
+      const currentTags = existing?.tags ?? [];
+      const exists = currentTags.includes(action.payload.tag);
+      const nextTags = exists
+        ? currentTags.filter((t) => t !== action.payload.tag)
+        : [...currentTags, action.payload.tag];
+
+      const next: ArticleNote = {
+        ...(existing?.text ? { text: existing.text } : {}),
+        ...(existing?.photoFilename ? { photoFilename: existing.photoFilename } : {}),
+        ...(nextTags.length > 0 ? { tags: nextTags } : {}),
+        updatedAt: action.payload.updatedAt ?? new Date().toISOString(),
+      };
+
+      if (hasNoteContent(next)) {
+        state.byUserId[userKey][articleKey] = next;
       } else {
         delete state.byUserId[userKey][articleKey];
       }
@@ -109,7 +156,13 @@ const notesSlice = createSlice({
   },
 });
 
-export const { saveNoteText, deleteNoteText, saveNotePhoto, deleteNotePhoto, clearArticleNotes } =
-  notesSlice.actions;
+export const {
+  saveNoteText,
+  deleteNoteText,
+  saveNotePhoto,
+  deleteNotePhoto,
+  toggleNoteTag,
+  clearArticleNotes,
+} = notesSlice.actions;
 
 export default notesSlice.reducer;

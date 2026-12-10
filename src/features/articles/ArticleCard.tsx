@@ -12,6 +12,7 @@ interface ArticleCardProps {
   onPress: () => void;
   variant?: 'hero' | 'compact';
   isFavourite?: boolean;
+  isRead?: boolean;
   onToggleFavourite?: () => void;
   footerSlot?: React.ReactNode;
 }
@@ -21,6 +22,7 @@ export function ArticleCard({
   onPress,
   variant = 'hero',
   isFavourite = false,
+  isRead = false,
   onToggleFavourite,
   footerSlot,
 }: ArticleCardProps) {
@@ -54,7 +56,10 @@ export function ArticleCard({
           </View>
 
           <View style={styles.titleRow}>
-            <Text style={[styles.compactTitle, { color: colors.text }]} numberOfLines={2}>
+            <Text
+              style={[styles.compactTitle, { color: colors.text, opacity: isRead ? 0.65 : 1 }]}
+              numberOfLines={2}
+            >
               {article.title}
             </Text>
             {onToggleFavourite ? (
@@ -103,7 +108,10 @@ export function ArticleCard({
         </View>
 
         <View style={styles.titleRow}>
-          <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
+          <Text
+            style={[styles.title, { color: colors.text, opacity: isRead ? 0.65 : 1 }]}
+            numberOfLines={2}
+          >
             {article.title}
           </Text>
           {onToggleFavourite ? (

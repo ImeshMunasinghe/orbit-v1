@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect } from 'react';
 import { Alert, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -7,6 +7,7 @@ import {
   AppIcon,
   ArticleImage,
   Button,
+  Card,
   ErrorState,
   IconButton,
   LoadingState,
@@ -17,15 +18,23 @@ import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
 import { formatDate } from '../../utils/formatDate';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
+import { triggerLightHaptic } from '../../utils/haptics';
 import { selectFavouriteSnapshot } from '../favourites/selectors';
 import { useFavouriteToggle } from '../favourites/useFavouriteToggle';
 import { NoteEditor } from '../notes/NoteEditor';
 import { PhotoAttachment } from '../notes/PhotoAttachment';
-import { deleteNoteText, saveNoteText } from '../notes/notesSlice';
+import { deleteNoteText, MISSION_TAGS, saveNoteText, toggleNoteTag } from '../notes/notesSlice';
 import { selectArticleNote } from '../notes/selectors';
+import { markArticleRead } from '../preferences/preferencesSlice';
 import { useGetArticleByIdQuery } from './spaceApi';
 
 type DetailsRoute = RouteProp<HomeStackParamList & FavouritesStackParamList, 'Details'>;
+
+const READER_FONT_SIZES = {
+  compact: { fontSize: 14, lineHeight: 21 },
+  default: { fontSize: 15, lineHeight: 24 },
+  large: { fontSize: 18, lineHeight: 28 },
+} as const;
 
 export function DetailsScreen() {
   const route = useRoute<DetailsRoute>();
@@ -34,6 +43,7 @@ export function DetailsScreen() {
   const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.id);
+  const readerTextSize = useAppSelector((state) => state.preferences.readerTextSize);
   const snapshot = useAppSelector((state) => selectFavouriteSnapshot(state, userId, articleId));
   const articleNote = useAppSelector((state) => selectArticleNote(state, userId, articleId));
   const { isFavourite, handleToggleFavourite } = useFavouriteToggle();
@@ -50,18 +60,26 @@ export function DetailsScreen() {
   const showingOfflineSnapshot = Boolean(!liveArticle && snapshot && isError);
   const favourited = isFavourite(articleId);
 
+  useEffect(() => {
+    if (article && userId !== undefined) {
+      dispatch(markArticleRead({ userId, articleId: article.id }));
+    }
+  }, [article, dispatch, userId]);
+
   const handleShare = useCallback(async () => {
     if (!article) return;
+    const noteLine = articleNote?.text ? `\n\nNote: ${articleNote.text}` : '';
+    const urlLine = article.url ? `\n\n${article.url}` : '';
     try {
       await Share.share({
         title: article.title,
-        message: article.url ? `${article.title}\n${article.url}` : article.title,
+        message: `${article.title}${noteLine}${urlLine}`,
         url: article.url,
       });
     } catch {
       // Ignore user share cancellation or platform share error
     }
-  }, [article]);
+  }, [article, articleNote]);
 
   useLayoutEffect(() => {
     if (!article) return;
@@ -134,6 +152,8 @@ export function DetailsScreen() {
     );
   }
 
+  const activeTags = articleNote?.tags ?? [];
+
   return (
     <ScreenContainer scroll keyboardAvoiding>
       <View style={styles.container}>
@@ -169,7 +189,13 @@ export function DetailsScreen() {
 
         <Text style={[styles.title, { color: colors.text }]}>{article.title}</Text>
 
-        <Text style={[styles.summary, { color: colors.textSecondary }]}>
+        <Text
+          style={[
+            styles.summary,
+            READER_FONT_SIZES[readerTextSize],
+            { color: colors.textSecondary },
+          ]}
+        >
           {article.summary || 'No summary provided by the publisher.'}
         </Text>
 
@@ -224,6 +250,45 @@ export function DetailsScreen() {
 
         {favourited && userId !== undefined ? (
           <>
+            <Card style={styles.tagsCard}>
+              <View style={styles.tagsHeader}>
+                <AppIcon name="tag" size={16} color={colors.primary} />
+                <Text style={[styles.tagsTitle, { color: colors.text }]}>Mission Tags</Text>
+              </View>
+              <View style={styles.tagsRow}>
+                {MISSION_TAGS.map((tag) => {
+                  const selected = activeTags.includes(tag);
+                  return (
+                    <Pressable
+                      key={tag}
+                      onPress={() => {
+                        triggerLightHaptic();
+                        dispatch(toggleNoteTag({ userId, articleId, tag }));
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      style={[
+                        styles.tagChip,
+                        {
+                          backgroundColor: selected ? colors.primarySoft : colors.background,
+                          borderColor: selected ? colors.primary : colors.border,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.tagChipText,
+                          { color: selected ? colors.primary : colors.textSecondary },
+                        ]}
+                      >
+                        {tag}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </Card>
+
             <NoteEditor
               noteText={articleNote?.text}
               updatedAt={articleNote?.updatedAt}
@@ -289,7 +354,6 @@ const styles = StyleSheet.create({
   },
   summary: {
     ...typography.body,
-    lineHeight: 24,
   },
   missionTags: {
     flexDirection: 'row',
@@ -310,5 +374,33 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.sm,
+  },
+  tagsCard: {
+    gap: spacing.sm,
+  },
+  tagsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  tagsTitle: {
+    ...typography.title,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  tagChip: {
+    minHeight: 36,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tagChipText: {
+    ...typography.label,
+    fontSize: 12,
   },
 });
