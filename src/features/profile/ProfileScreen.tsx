@@ -121,12 +121,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
           >
             <View style={styles.sectionHeader}>
               <AppIcon name="settings" size={18} color={colors.primary} />
-              <View>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>Settings</Text>
-                <Text style={[styles.settingsHint, { color: colors.textMuted }]}>
-                  Appearance, reader text size, photo storage
-                </Text>
-              </View>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Settings</Text>
             </View>
             <AppIcon name="chevron-right" size={18} color={colors.textMuted} />
           </Pressable>
@@ -215,8 +210,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  settingsHint: {
-    ...typography.caption,
   },
 });
