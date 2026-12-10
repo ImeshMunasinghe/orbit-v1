@@ -3,10 +3,10 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAppSelector } from '../app/hooks';
 import { AppIcon } from '../components';
 import { selectUserFavouritesList } from '../features/favourites/selectors';
-import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { useTheme } from '../theme/ThemeContext';
 import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
+import { ProfileStack } from './ProfileStack';
 import type { AppTabsParamList } from './types';
 
 const Tab = createBottomTabNavigator<AppTabsParamList>();
@@ -51,13 +51,9 @@ export function AppTabs() {
       />
       <Tab.Screen
         name="ProfileTab"
-        component={ProfileScreen}
+        component={ProfileStack}
         options={{
           title: 'Profile',
-          headerShown: true,
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.text,
           tabBarIcon: ({ color, size }) => <AppIcon name="user" size={size} color={color} />,
         }}
       />

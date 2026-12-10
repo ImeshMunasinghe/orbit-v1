@@ -18,10 +18,16 @@ export type FavouritesStackParamList = {
   Details: { articleId: number; feedType?: FeedKind };
 };
 
+export type ProfileStackParamList = {
+  Profile: undefined;
+  Settings: undefined;
+  EditProfile: undefined;
+};
+
 export type AppTabsParamList = {
   ExploreTab: NavigatorScreenParams<HomeStackParamList>;
   FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
-  ProfileTab: undefined;
+  ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<
@@ -36,6 +42,11 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> = NativeSta
 
 export type FavouritesStackScreenProps<T extends keyof FavouritesStackParamList> =
   NativeStackScreenProps<FavouritesStackParamList, T>;
+
+export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = NativeStackScreenProps<
+  ProfileStackParamList,
+  T
+>;
 
 export type AppTabScreenProps<T extends keyof AppTabsParamList> = BottomTabScreenProps<
   AppTabsParamList,

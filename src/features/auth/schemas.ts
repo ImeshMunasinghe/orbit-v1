@@ -26,3 +26,12 @@ export const registerSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export const editProfileSchema = z.object({
+  firstName: z.string().trim().min(1, 'First name is required'),
+  lastName: z.string().trim().min(1, 'Last name is required'),
+  username: z.string().trim().min(3, 'Username must be at least 3 characters'),
+  email: z.string().trim().email('Enter a valid email address'),
+});
+
+export type EditProfileFormValues = z.infer<typeof editProfileSchema>;

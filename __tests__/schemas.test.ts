@@ -1,4 +1,4 @@
-import { loginSchema, registerSchema } from '../src/features/auth/schemas';
+import { editProfileSchema, loginSchema, registerSchema } from '../src/features/auth/schemas';
 
 describe('auth schemas', () => {
   describe('loginSchema', () => {
@@ -62,6 +62,28 @@ describe('auth schemas', () => {
         confirmPassword: 'Password2',
       });
       expect(result.success).toBe(false);
+    });
+  });
+
+  describe('editProfileSchema', () => {
+    it('accepts valid profile updates and rejects invalid email or short username', () => {
+      expect(
+        editProfileSchema.safeParse({
+          firstName: 'Emily',
+          lastName: 'Johnson',
+          username: 'emilys',
+          email: 'emily@example.com',
+        }).success,
+      ).toBe(true);
+
+      expect(
+        editProfileSchema.safeParse({
+          firstName: 'Emily',
+          lastName: 'Johnson',
+          username: 'em',
+          email: 'not-an-email',
+        }).success,
+      ).toBe(false);
     });
   });
 });

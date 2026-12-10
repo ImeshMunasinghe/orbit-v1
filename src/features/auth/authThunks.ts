@@ -1,6 +1,6 @@
 import type { AppDispatch } from '../../app/store';
 import { authApi, type LoginResponse } from './authApi';
-import { clearSession, setAuthStatus, setSession } from './authSlice';
+import { clearSession, setAuthStatus, setSession, updateUser } from './authSlice';
 import { clearStoredSession, loadSession, saveSession } from './tokenStorage';
 import type { AuthUser, StoredSession } from './types';
 
@@ -35,6 +35,43 @@ export const logoutUser =
     await clearStoredSession();
     dispatch(clearSession());
     dispatch(authApi.util.resetApiState());
+  };
+
+export const updateUserProfile =
+  (patch: Pick<AuthUser, 'firstName' | 'lastName' | 'username' | 'email'>) =>
+  async (dispatch: AppDispatch): Promise<AuthUser | null> => {
+    const stored = await loadSession();
+    if (!stored) return null;
+
+    const updatedUser: AuthUser = {
+      ...stored.user,
+      firstName: patch.firstName.trim(),
+      lastName: patch.lastName.trim(),
+      username: patch.username.trim(),
+      email: patch.email.trim(),
+    };
+
+    try {
+      await fetch(`${DUMMYJSON_BASE}/users/${stored.user.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${stored.accessToken}`,
+        },
+        body: JSON.stringify({
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          username: updatedUser.username,
+          email: updatedUser.email,
+        }),
+      });
+    } catch {
+      // Offline or simulated API error: still persist locally in SecureStore
+    }
+
+    await saveSession({ ...stored, user: updatedUser });
+    dispatch(updateUser(updatedUser));
+    return updatedUser;
   };
 
 export const restoreSession =
