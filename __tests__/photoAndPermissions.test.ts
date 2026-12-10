@@ -5,11 +5,20 @@ import {
   ensureMediaLibraryPermission,
   promptOpenSettings,
 } from '../src/features/notes/permissionService';
-import { deletePhotoFile, getPhotoUri, savePhotoFromUri } from '../src/features/notes/photoStorage';
+import {
+  cleanupOrphanedPhotos,
+  deletePhotoFile,
+  formatBytes,
+  getPhotoStorageStats,
+  getPhotoUri,
+  savePhotoFromUri,
+} from '../src/features/notes/photoStorage';
 
 const mockCopy = jest.fn();
 const mockDelete = jest.fn();
 const mockDirCreate = jest.fn();
+const mockDirList = jest.fn<unknown[], []>(() => []);
+let mockDirExists = false;
 
 jest.mock('expo-image-picker', () => ({
   getCameraPermissionsAsync: jest.fn(),
@@ -19,23 +28,30 @@ jest.mock('expo-image-picker', () => ({
 }));
 
 jest.mock('expo-file-system', () => {
+  class MockFile {
+    uri: string;
+    name: string;
+    size = 2048;
+    exists = true;
+    constructor(...parts: (string | { uri: string })[]) {
+      this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+      const segments = this.uri.split('/');
+      this.name = segments[segments.length - 1] ?? '';
+    }
+    copy = mockCopy;
+    delete = mockDelete;
+  }
+
   class MockDirectory {
     uri: string;
-    exists = false;
+    get exists() {
+      return mockDirExists;
+    }
     constructor(...parts: (string | { uri: string })[]) {
       this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
     }
     create = mockDirCreate;
-  }
-
-  class MockFile {
-    uri: string;
-    exists = true;
-    constructor(...parts: (string | { uri: string })[]) {
-      this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
-    }
-    copy = mockCopy;
-    delete = mockDelete;
+    list = mockDirList;
   }
 
   return {
@@ -108,5 +124,25 @@ describe('permissionService and photoStorage', () => {
 
     await deletePhotoFile(filename);
     expect(mockDelete).toHaveBeenCalledTimes(2);
+  });
+
+  it('computes photo storage stats, formats bytes, and cleans orphaned files', async () => {
+    const { File } = jest.requireMock('expo-file-system') as {
+      File: new (...parts: string[]) => { name: string; size: number; delete: jest.Mock };
+    };
+    const active = new File('file:///documents/orbit-photos', 'keep.jpg');
+    const orphan = new File('file:///documents/orbit-photos', 'orphan.jpg');
+
+    mockDirExists = true;
+    mockDirList.mockReturnValueOnce([active, orphan]).mockReturnValueOnce([active, orphan]);
+
+    const stats = await getPhotoStorageStats();
+    expect(stats).toEqual({ count: 2, totalBytes: 4096 });
+    expect(formatBytes(0)).toBe('0 B');
+    expect(formatBytes(4096)).toBe('4.0 KB');
+
+    const removed = await cleanupOrphanedPhotos(new Set(['keep.jpg']));
+    expect(removed).toBe(1);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
   });
 });

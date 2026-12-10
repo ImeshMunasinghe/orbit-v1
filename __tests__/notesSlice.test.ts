@@ -4,6 +4,7 @@ import notesReducer, {
   deleteNoteText,
   saveNotePhoto,
   saveNoteText,
+  toggleNoteTag,
 } from '../src/features/notes/notesSlice';
 
 describe('notesSlice', () => {
@@ -38,5 +39,18 @@ describe('notesSlice', () => {
     state = notesReducer(state, clearArticleNotes({ userId: 1, articleId: 10 }));
     expect(state.byUserId['1']?.['10']).toBeUndefined();
     expect(state.byUserId['2']?.['10']?.text).toBe('User 2 note');
+  });
+
+  it('toggles mission tags and removes entry when all fields are empty', () => {
+    let state = notesReducer(undefined, { type: 'unknown' });
+    state = notesReducer(state, toggleNoteTag({ userId: 1, articleId: 20, tag: 'Artemis' }));
+    state = notesReducer(state, toggleNoteTag({ userId: 1, articleId: 20, tag: 'Mars' }));
+    expect(state.byUserId['1']?.['20']?.tags).toEqual(['Artemis', 'Mars']);
+
+    state = notesReducer(state, toggleNoteTag({ userId: 1, articleId: 20, tag: 'Artemis' }));
+    expect(state.byUserId['1']?.['20']?.tags).toEqual(['Mars']);
+
+    state = notesReducer(state, toggleNoteTag({ userId: 1, articleId: 20, tag: 'Mars' }));
+    expect(state.byUserId['1']?.['20']).toBeUndefined();
   });
 });
