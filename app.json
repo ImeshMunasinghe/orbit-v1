@@ -18,7 +18,10 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,7 +34,13 @@
           "photosPermission": "Allow Orbit to access your photos to attach images to your saved spaceflight articles.",
           "cameraPermission": "Allow Orbit to use your camera to take photos for your saved spaceflight articles."
         }
-      ]
-    ]
+      ],
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "952bbac3-e164-4269-b512-adbcc4dcb764"
+      }
+    }
   }
 }
