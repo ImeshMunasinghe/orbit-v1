@@ -10,11 +10,12 @@
 
 | Login | Home (Explore) | Article Details |
 | :---: | :---: | :---: |
-| ![Login](docs/screenshots/01-login.png) | ![Home](docs/screenshots/02-home.png) | ![Details](docs/screenshots/03-details.png) |
+| ![Login](docs/screenshots/01-login.jpg
+) | ![Home](docs/screenshots/02-home.jpg) | ![Details](docs/screenshots/03-details.jpg) |
 
 | Favourites | Twist: Notes & Photo Attachment |
 | :---: | :---: |
-| ![Favourites](docs/screenshots/04-favourites.png) | ![Twist](docs/screenshots/05-twist-notes-photo.png) |
+| ![Favourites](docs/screenshots/04-favourites.jpg) | ![Twist](docs/screenshots/05-twist-notes-photo.jpg) |
 
 ---
 
