@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArticleImage, IconButton } from '../../components';
+import { ArticleImage, HeartButton } from '../../components';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing, typography } from '../../theme/tokens';
 import { formatRelativeDate } from '../../utils/formatDate';
@@ -63,11 +63,9 @@ export function ArticleCard({
               {article.title}
             </Text>
             {onToggleFavourite ? (
-              <IconButton
-                icon="heart"
+              <HeartButton
+                filled={isFavourite}
                 size={18}
-                color={isFavourite ? colors.heart : colors.textMuted}
-                pillBackgroundColor={isFavourite ? colors.dangerSoft : undefined}
                 onPress={onToggleFavourite}
                 accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
                 style={styles.compactHeart}
@@ -115,11 +113,9 @@ export function ArticleCard({
             {article.title}
           </Text>
           {onToggleFavourite ? (
-            <IconButton
-              icon="heart"
+            <HeartButton
+              filled={isFavourite}
               size={20}
-              color={isFavourite ? colors.heart : colors.textMuted}
-              pillBackgroundColor={isFavourite ? colors.dangerSoft : undefined}
               onPress={onToggleFavourite}
               accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
               style={styles.heartButton}

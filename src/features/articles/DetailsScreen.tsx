@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   ErrorState,
+  HeartButton,
   IconButton,
   LoadingState,
   ScreenContainer,
@@ -94,27 +95,16 @@ export function DetailsScreen() {
             }}
             accessibilityLabel="Share article"
           />
-          <IconButton
-            icon="heart"
-            color={favourited ? colors.heart : colors.textMuted}
-            pillBackgroundColor={favourited ? colors.dangerSoft : undefined}
+          <HeartButton
+            filled={favourited}
+            size={22}
             onPress={() => handleToggleFavourite(article)}
             accessibilityLabel={favourited ? 'Remove from favourites' : 'Add to favourites'}
           />
         </View>
       ),
     });
-  }, [
-    article,
-    colors.dangerSoft,
-    colors.heart,
-    colors.text,
-    colors.textMuted,
-    favourited,
-    handleShare,
-    handleToggleFavourite,
-    navigation,
-  ]);
+  }, [article, colors.text, favourited, handleShare, handleToggleFavourite, navigation]);
 
   const handleOpenSource = async () => {
     if (!article?.url) return;

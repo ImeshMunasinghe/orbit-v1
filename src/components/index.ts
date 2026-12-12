@@ -4,6 +4,7 @@ export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
+export { HeartButton } from './HeartButton';
 export { IconButton } from './IconButton';
 export { LoadingState } from './LoadingState';
 export { ScreenContainer } from './ScreenContainer';
