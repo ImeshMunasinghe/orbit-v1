@@ -6,12 +6,9 @@
 
 ## Screenshots
 
-> Add your 5 screenshots to `docs/screenshots/` with the filenames below and they will render automatically on GitHub.
-
 | Login | Home (Explore) | Article Details |
 | :---: | :---: | :---: |
-| ![Login](docs/screenshots/01-login.jpg
-) | ![Home](docs/screenshots/02-home.jpg) | ![Details](docs/screenshots/03-details.jpg) |
+| ![Login](docs/screenshots/01-login.jpg) | ![Home](docs/screenshots/02-home.jpg) | ![Details](docs/screenshots/03-details.jpg) |
 
 | Favourites | Twist: Notes & Photo Attachment |
 | :---: | :---: |
