@@ -4,6 +4,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme/ThemeContext';
 import { radius } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
+import Animated, {
+  useSharedValue,
+  withSpring,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface HeartButtonProps {
   filled: boolean;
@@ -22,21 +29,35 @@ export function HeartButton({
 }: HeartButtonProps) {
   const { colors } = useTheme();
 
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
+      onPressIn={() => {
+        // eslint-disable-next-line react-hooks/immutability
+        scale.value = withSpring(0.92);
+      }}
+      onPressOut={() => {
+        // eslint-disable-next-line react-hooks/immutability
+        scale.value = withSpring(1);
+      }}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: filled }}
-      style={({ pressed }) => [styles.button, { opacity: pressed ? 0.7 : 1 }, style]}
+      style={[animatedStyle, styles.button, style]}
     >
       {filled ? (
         <Ionicons name="heart" size={size + 2} color={colors.heart} />
       ) : (
         <AppIcon name="heart" size={size} color={colors.textMuted} />
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
