@@ -1,14 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme/ThemeContext';
 import { radius } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
-import Animated, {
-  useSharedValue,
-  withSpring,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -29,28 +24,36 @@ export function HeartButton({
 }: HeartButtonProps) {
   const { colors } = useTheme();
 
-  const scale = useSharedValue(1);
+  const scaleAnim = new Animated.Value(1);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const onPressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.92,
+      useNativeDriver: false,
+    }).start();
+  };
+
+  const onPressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: false,
+    }).start();
+  };
 
   return (
     <AnimatedPressable
       onPress={onPress}
-      onPressIn={() => {
-        // eslint-disable-next-line react-hooks/immutability
-        scale.value = withSpring(0.92);
-      }}
-      onPressOut={() => {
-        // eslint-disable-next-line react-hooks/immutability
-        scale.value = withSpring(1);
-      }}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: filled }}
-      style={[animatedStyle, styles.button, style]}
+      style={[
+        { transform: [{ scale: scaleAnim }] },
+        styles.button,
+        style,
+      ]}
     >
       {filled ? (
         <Ionicons name="heart" size={size + 2} color={colors.heart} />
