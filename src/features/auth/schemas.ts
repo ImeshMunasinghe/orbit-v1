@@ -32,6 +32,7 @@ export const editProfileSchema = z.object({
   lastName: z.string().trim().min(1, 'Last name is required'),
   username: z.string().trim().min(3, 'Username must be at least 3 characters'),
   email: z.string().trim().email('Enter a valid email address'),
+  profilePhoto: z.string().optional(),
 });
 
 export type EditProfileFormValues = z.infer<typeof editProfileSchema>;
