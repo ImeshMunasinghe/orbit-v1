@@ -14,6 +14,7 @@ import {
   getPhotoStorageStats,
   type PhotoStorageStats,
 } from '../notes/photoStorage';
+import { getProfilePhotoStorageStats } from '../profile/profilePhotoStorage';
 import { setReaderTextSize, type ReaderTextSize } from '../preferences/preferencesSlice';
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -51,6 +52,7 @@ export function SettingsScreen({ navigation }: ProfileStackScreenProps<'Settings
 
   const [storageStats, setStorageStats] = useState<PhotoStorageStats>({ count: 0, totalBytes: 0 });
   const [cleaning, setCleaning] = useState(false);
+  const [profilePhotoStats, setProfilePhotoStats] = useState<PhotoStorageStats>({ count: 0, totalBytes: 0 });
   const [activePicker, setActivePicker] = useState<ActivePicker>(null);
 
   const refreshStorageStats = useCallback(async () => {
@@ -58,10 +60,16 @@ export function SettingsScreen({ navigation }: ProfileStackScreenProps<'Settings
     setStorageStats(stats);
   }, []);
 
+  const refreshProfilePhotoStats = useCallback(async () => {
+    const stats = await getProfilePhotoStorageStats();
+    setProfilePhotoStats(stats);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       void refreshStorageStats();
-    }, [refreshStorageStats]),
+      void refreshProfilePhotoStats();
+    }, [refreshStorageStats, refreshProfilePhotoStats]),
   );
 
   const activePhotoFilenames = useMemo(() => {
@@ -176,6 +184,23 @@ export function SettingsScreen({ navigation }: ProfileStackScreenProps<'Settings
             ) : (
               <Text style={[styles.actionText, { color: colors.primary }]}>Clean up</Text>
             )}
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Profile photo storage"
+            style={styles.row}
+          >
+            <View style={styles.rowLeft}>
+              <AppIcon name="image" size={18} color={colors.primary} />
+              <View>
+                <Text style={[styles.rowTitle, { color: colors.text }]}>Profile Photo Storage</Text>
+                <Text style={[styles.rowSubvalue, { color: colors.textMuted }]}>
+                  {profilePhotoStats.count} {profilePhotoStats.count === 1 ? 'file' : 'files'} ·{' '}
+                  {formatBytes(profilePhotoStats.totalBytes)}
+                </Text>
+              </View>
+            </View>
           </Pressable>
         </Card>
       </View>
