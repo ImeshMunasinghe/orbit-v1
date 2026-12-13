@@ -38,7 +38,7 @@ export const logoutUser =
   };
 
 export const updateUserProfile =
-  (patch: Pick<AuthUser, 'firstName' | 'lastName' | 'username' | 'email'>) =>
+  (patch: Pick<AuthUser, 'firstName' | 'lastName' | 'username' | 'email'> & { profilePhoto?: string }) =>
   async (dispatch: AppDispatch): Promise<AuthUser | null> => {
     const stored = await loadSession();
     if (!stored) return null;
@@ -50,6 +50,11 @@ export const updateUserProfile =
       username: patch.username.trim(),
       email: patch.email.trim(),
     };
+
+    // If a new profile photo was provided, use it locally
+    if (patch.profilePhoto) {
+      updatedUser.image = patch.profilePhoto;
+    }
 
     try {
       await fetch(`${DUMMYJSON_BASE}/users/${stored.user.id}`, {
